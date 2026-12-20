@@ -10,11 +10,10 @@ document.addEventListener("DOMContentLoaded", function () {
       nav.classList.toggle("open");
       toggle.classList.toggle("open");
     });
-    nav.querySelectorAll("a").forEach(function (link) {
-      link.addEventListener("click", function () {
-        nav.classList.remove("open");
-        toggle.classList.remove("open");
-      });
+    nav.addEventListener("click", function (e) {
+      if (!e.target.closest("a")) return;
+      nav.classList.remove("open");
+      toggle.classList.remove("open");
     });
   }
 
@@ -87,9 +86,37 @@ document.addEventListener("DOMContentLoaded", function () {
   if (window.SB) {
     applyCoursesNavSetting();
     applyVideothekNavSetting();
+    applyCustomerAccountNav();
     captureVideothekRef();
   }
 });
+
+function applyCustomerAccountNav() {
+  var sb = window.SB.get();
+  var nav = document.querySelector(".main-nav");
+  if (!nav) return;
+  sb.auth.getSession().then(function (res) {
+    var session = res && res.data ? res.data.session : null;
+    if (!session) return null;
+    return sb.rpc("is_admin").then(function (admin) {
+      if (admin && admin.data) return;
+      document.body.classList.add("vt-customer-session");
+      nav.innerHTML =
+        '<a href="videothek.html">Videothek</a>' +
+        '<a href="videothek-meine.html">Meine Videos</a>' +
+        '<a href="videothek-konto-verwalten.html">Konto verwalten</a>' +
+        '<a href="#" data-videothek-logout>Abmelden</a>';
+      var logout = nav.querySelector("[data-videothek-logout]");
+      if (logout) {
+        logout.addEventListener("click", async function (e) {
+          e.preventDefault();
+          await sb.auth.signOut();
+          window.location.href = "videothek.html";
+        });
+      }
+    });
+  });
+}
 
 function captureVideothekRef() {
   var params = new URLSearchParams(window.location.search);

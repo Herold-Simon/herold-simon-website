@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Konto verwalten – Videothek – Dr. Herold &amp; Dr. Simon</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+  <link rel="icon" href="Bilder/logo%20favicon/logo.ico" type="image/x-icon">
+  <link rel="stylesheet" href="css/style.css">
+  <script>
+    window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+  </script>
+  <script defer src="/_vercel/insights/script.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="logo-link" href="index.html">
+        <img src="Bilder/logo.png" alt="Logo – Tierärztliche Gemeinschaftspraxis Dr. Herold &amp; Dr. Simon">
+      </a>
+      <button class="nav-toggle" aria-label="Menü öffnen">
+        <span></span><span></span><span></span>
+      </button>
+      <nav class="main-nav">
+        <a href="videothek.html">Videothek</a>
+        <span class="vt-account-nav" data-videothek-account></span>
+      </nav>
+    </div>
+  </header>
+
+  <main class="section">
+    <div class="container vt-account-page">
+      <a class="vt-back" href="videothek-meine.html">← Zurück</a>
+      <h1>Konto verwalten</h1>
+      <p class="vt-account-email" data-account-email>Wird geladen …</p>
+
+      <p><a class="btn" href="videothek-meine.html">Meine Videos ansehen</a></p>
+
+      <div class="course-form-card">
+        <h2>Passwort ändern</h2>
+        <form data-password-form>
+          <label class="course-field">
+            <span>Aktuelles Passwort</span>
+            <input type="password" name="current" autocomplete="current-password" required>
+          </label>
+          <label class="course-field">
+            <span>Neues Passwort</span>
+            <input type="password" name="password" autocomplete="new-password" minlength="8" required>
+          </label>
+          <label class="course-field">
+            <span>Neues Passwort wiederholen</span>
+            <input type="password" name="password2" autocomplete="new-password" minlength="8" required>
+          </label>
+          <button type="submit" class="btn course-form-btn">Passwort speichern</button>
+          <p class="admin-error" data-password-error></p>
+          <p data-password-ok></p>
+        </form>
+      </div>
+
+      <div class="vt-account-danger">
+        <h2>Konto löschen</h2>
+        <p>Wenn Sie Ihr Konto löschen, geht der Zugriff auf alle gemieteten und gekauften Videos verloren. Diese Aktion kann nicht rückgängig gemacht werden.</p>
+        <label class="admin-check-row"><input type="checkbox" data-delete-confirm> Ich habe verstanden, dass der Zugriff auf alle Videos verloren geht.</label>
+        <button type="button" class="btn btn-danger" data-delete-account>Konto löschen</button>
+        <p class="admin-error" data-delete-error></p>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <address class="footer-address">
+        <strong>Tierärztliche Gemeinschaftspraxis</strong><br>
+        Dr. Herold &amp; Dr. Simon<br>
+        Bürg 27<br>
+        83627 Warngau<br>
+        Tel. 08021 507888
+      </address>
+      <a class="btn" href="impressum.html">Impressum &amp; Datenschutz</a>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/supabase-config.js"></script>
+  <script src="js/videothek-shared.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/videothek-konto-verwalten.js"></script>
+</body>
+</html>

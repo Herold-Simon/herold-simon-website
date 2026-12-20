@@ -45,6 +45,7 @@
         <button type="button" class="kurs-nav-btn" data-admin-tab="bundles">Bundles</button>
         <button type="button" class="kurs-nav-btn" data-admin-tab="discounts">Rabattcodes</button>
         <button type="button" class="kurs-nav-btn" data-admin-tab="links">Links &amp; QR-Codes</button>
+        <button type="button" class="kurs-nav-btn" data-admin-tab="accounts">Nutzerkonten</button>
       </div>
 
       <section class="admin-block" data-admin-panel="videos">
@@ -200,6 +201,16 @@
           <p class="admin-error" data-link-error></p>
         </form>
         <div class="vt-link-grid" data-link-list></div>
+      </section>
+
+      <section class="admin-block" data-admin-panel="accounts" style="display:none;">
+        <div class="admin-block-head">
+          <div>
+            <h2>Nutzerkonten</h2>
+            <p class="admin-block-sub">Hier sehen Sie die Konten der Videothek und welche Videos gemietet oder gekauft wurden.</p>
+          </div>
+        </div>
+        <div class="admin-list" data-account-list></div>
       </section>
     </div>
   </main>

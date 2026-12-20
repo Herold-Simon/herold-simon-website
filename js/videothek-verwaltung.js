@@ -97,6 +97,64 @@
     renderDiscountChecks();
     await loadDiscounts();
     await loadLinks();
+    await loadAccounts();
+  }
+
+  function purchaseLabel(item) {
+    var title = item.title || "Unbekanntes Video";
+    var mode = item.sale_mode === "buy" ? "Kauf" : "Miete";
+    var until = item.expires_at
+      ? "bis " + new Date(item.expires_at).toLocaleString("de-DE")
+      : "dauerhaft";
+    return title + " · " + mode + " · " + until;
+  }
+
+  async function loadAccounts() {
+    var list = qs("[data-account-list]");
+    if (!list) return;
+    var res = await sb.rpc("admin_list_video_accounts");
+    if (res.error) {
+      list.innerHTML = "<p class=\"admin-error\">Die Nutzerkonten konnten nicht geladen werden.</p>";
+      return;
+    }
+    var accounts = res.data || [];
+    if (!accounts.length) {
+      list.innerHTML = "<p class=\"admin-block-sub\">Noch keine Nutzerkonten vorhanden.</p>";
+      return;
+    }
+    list.innerHTML = "";
+    accounts.forEach(function (account) {
+      var row = document.createElement("div");
+      row.className = "admin-list-row vt-admin-account";
+      var info = document.createElement("div");
+      var name = document.createElement("span");
+      name.className = "admin-list-name";
+      name.textContent = account.email || "Ohne E-Mail";
+      var videos = document.createElement("p");
+      videos.className = "vt-admin-account-videos";
+      var purchases = account.purchases || [];
+      videos.textContent = purchases.length
+        ? purchases.map(purchaseLabel).join(" · ")
+        : "Keine gemieteten oder gekauften Videos";
+      info.appendChild(name);
+      info.appendChild(videos);
+      var del = document.createElement("button");
+      del.className = "btn btn-small btn-danger";
+      del.textContent = "Konto löschen";
+      del.addEventListener("click", async function () {
+        if (!window.confirm("Dieses Konto wirklich löschen? Der Zugriff auf alle gemieteten und gekauften Videos geht verloren.")) return;
+        var delRes = await sb.rpc("admin_delete_video_account", { p_user_id: account.id });
+        if (delRes.error) {
+          toast(delRes.error.message || "Konto konnte nicht gelöscht werden.", "error");
+          return;
+        }
+        toast("Konto gelöscht.", "success");
+        loadAccounts();
+      });
+      row.appendChild(info);
+      row.appendChild(del);
+      list.appendChild(row);
+    });
   }
 
   function renderVideos() {
@@ -347,10 +405,66 @@
     }
   });
 
+  function storageObjectName(url, bucket) {
+    if (!url) return "";
+    var marker = "/" + bucket + "/";
+    var idx = String(url).indexOf(marker);
+    if (idx === -1) return String(url).indexOf("/") === -1 ? String(url) : "";
+    return decodeURIComponent(String(url).slice(idx + marker.length).split("?")[0]);
+  }
+
+  function accessCountLabel(count, singular, plural) {
+    return count + " " + (count === 1 ? singular : plural);
+  }
+
+  async function activeAccessHolders(p) {
+    var productIds = [p.id];
+    if (p.kind === "video") {
+      Object.keys(bundleItems).forEach(function (bundleId) {
+        if ((bundleItems[bundleId] || []).indexOf(p.id) !== -1) productIds.push(bundleId);
+      });
+    }
+    var res = await sb.from("video_purchases").select("user_id,sale_mode,expires_at").in("product_id", productIds);
+    if (res.error) throw res.error;
+    var now = Date.now();
+    var renters = {};
+    var buyers = {};
+    (res.data || []).forEach(function (row) {
+      var active = !row.expires_at || new Date(row.expires_at).getTime() > now;
+      if (!active || !row.user_id) return;
+      if (row.sale_mode === "buy") buyers[row.user_id] = true;
+      else renters[row.user_id] = true;
+    });
+    return { renters: Object.keys(renters).length, buyers: Object.keys(buyers).length };
+  }
+
+  function deleteConfirmMessage(p, holders) {
+    var kindLabel = p.kind === "bundle" ? "Bundle" : "Video";
+    var parts = [];
+    if (holders.renters) parts.push(accessCountLabel(holders.renters, "Mieter", "Mieter"));
+    if (holders.buyers) parts.push(accessCountLabel(holders.buyers, "Käufer", "Käufer"));
+    if (!parts.length) return '"' + p.title + '" wirklich löschen?';
+    var who = parts.join(" und ");
+    var verb = (holders.renters + holders.buyers) === 1 ? "verliert diese Person" : "verlieren diese Personen";
+    return 'Für "' + p.title + '" gibt es aktuell ' + who + ". Wenn Sie das " + kindLabel + " löschen, " + verb + " den Zugang. Trotzdem löschen?";
+  }
+
   async function deleteProduct(p) {
-    if (!window.confirm('"' + p.title + '" wirklich löschen?')) return;
-    var res = await sb.from("video_products").delete().eq("id", p.id);
-    if (res.error) { toast(res.error.message, "error"); return; }
+    var holders;
+    try {
+      holders = await activeAccessHolders(p);
+    } catch (ex) {
+      toast((ex && ex.message) || "Die Mieter konnten nicht geprüft werden.", "error");
+      return;
+    }
+    if (!window.confirm(deleteConfirmMessage(p, holders))) return;
+    var videoPath = assets[p.id] || "";
+    var thumbName = storageObjectName(p.thumbnail_url, "videothek-thumbs");
+    var res = await sb.from("video_products").delete().eq("id", p.id).select("id");
+    if (res.error) { toast(res.error.message || "Löschen fehlgeschlagen.", "error"); return; }
+    if (!res.data || !res.data.length) { toast("Das Video konnte nicht gelöscht werden.", "error"); return; }
+    if (videoPath) await sb.storage.from("videothek-videos").remove([videoPath]);
+    if (thumbName) await sb.storage.from("videothek-thumbs").remove([thumbName]);
     await loadAll();
     toast("Gelöscht.", "success");
   }

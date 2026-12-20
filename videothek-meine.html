@@ -15,12 +15,15 @@
   </script>
   <script defer src="/_vercel/insights/script.js"></script>
 </head>
-<body>
+<body class="page-videothek">
   <header class="site-header">
     <div class="container header-inner">
       <a class="logo-link" href="index.html">
         <img src="Bilder/logo.png" alt="Logo – Tierärztliche Gemeinschaftspraxis Dr. Herold &amp; Dr. Simon">
       </a>
+      <button class="nav-toggle" aria-label="Menü öffnen">
+        <span></span><span></span><span></span>
+      </button>
       <nav class="main-nav">
         <a href="videothek.html">Videothek</a>
         <span class="vt-account-nav" data-videothek-account></span>
@@ -30,8 +33,9 @@
 
   <main class="section">
     <div class="container">
+      <a class="vt-back" href="videothek.html">← Zurück</a>
       <h1>Meine Videos</h1>
-      <div class="vt-my-list" data-my-videos>
+      <div class="vt-grid" data-my-videos>
         <p>Wird geladen …</p>
       </div>
     </div>

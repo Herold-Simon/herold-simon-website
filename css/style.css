@@ -3054,6 +3054,50 @@ body.page-donate #paypal-button-container > div + div {
 }
 .vt-account-nav { display: inline-flex; gap: 0.4rem; align-items: center; }
 .vt-account-nav a { font-size: 0.92rem; }
+.vt-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin: 0 0 1rem;
+  font-weight: 800;
+  text-decoration: none;
+}
+.vt-account-page { max-width: 720px; }
+.vt-account-page .course-form-card { margin-top: 1rem; }
+.vt-account-page .course-field input {
+  border: 1.5px solid #7f8b9c;
+  background: #f4f6f9;
+}
+.vt-account-page .course-field input:focus {
+  border-color: var(--blue-dark);
+  background: var(--white);
+  box-shadow: 0 0 0 3px rgba(108, 129, 156, 0.28);
+}
+.vt-account-danger {
+  margin-top: 1.4rem;
+  padding: 1.1rem 1.2rem;
+  border: 1.5px solid #e2b4b2;
+  border-radius: var(--radius);
+  background: #fff7f7;
+}
+.vt-account-danger p { margin: 0.4rem 0 0.9rem; }
+.vt-account-email { font-weight: 800; margin: 0.3rem 0 1rem; }
+.vt-admin-account { align-items: flex-start; }
+.vt-admin-account-videos { margin: 0.35rem 0 0; color: var(--grey); font-weight: 700; font-size: 0.9rem; }
+.page-player .vt-back {
+  position: absolute;
+  top: 0.85rem;
+  right: 0.9rem;
+  z-index: 4;
+  margin: 0;
+  padding: 0.35rem 0.8rem;
+  border-radius: 999px;
+  background: rgba(0,0,0,0.55);
+  color: #fff;
+}
+.page-player .vt-back:hover { color: #fff; background: rgba(0,0,0,0.75); }
+.page-player .vt-player-wrap { position: relative; }
+body.vt-customer-session .header-contact-mobile { display: none; }
 .vt-auth-wrap { max-width: 520px; }
 .vt-auth-wrap .course-field input {
   border: 1.5px solid #7f8b9c;
@@ -3094,25 +3138,86 @@ body.page-donate #paypal-button-container > div + div {
   border-bottom: 1px solid var(--grey-light);
 }
 .vt-checkout-card { display: flex; flex-direction: column; gap: 0.9rem; }
+.page-player { background: #0d0f12; }
+.page-player .section {
+  padding: 0;
+  min-height: calc(100vh - var(--header-height));
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+}
+.page-player .container {
+  width: 100%;
+  max-width: none;
+}
+.page-player .site-footer { display: none; }
+.page-player [data-player-root] > p { color: #d7dbe2; padding: 2rem 1.2rem; text-align: center; }
 .vt-player-wrap {
   position: relative;
-  background: #111;
-  border-radius: var(--radius);
+  background: #000;
   overflow: hidden;
-  margin: 1rem 0;
+  margin: 0 auto;
+  width: min(100vw, calc((100vh - var(--header-height)) * var(--vt-video-ratio, 1.7778)));
+  height: min(calc(100vw / var(--vt-video-ratio, 1.7778)), calc(100vh - var(--header-height)));
+  aspect-ratio: var(--vt-video-ratio, 16 / 9);
 }
-.vt-player-wrap video { width: 100%; max-height: 72vh; background: #000; }
-.vt-watermark {
+.vt-player-wrap video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #000;
+}
+.vt-player-meta {
   position: absolute;
-  right: 1rem;
-  bottom: 3.2rem;
-  color: rgba(255,255,255,0.72);
-  font-weight: 800;
+  top: 0;
+  left: 0;
+  right: 0;
+  padding: 1rem 1.15rem 2.4rem;
+  background: linear-gradient(to bottom, rgba(0,0,0,0.78), rgba(0,0,0,0));
+  color: #fff;
+  opacity: 0;
+  transform: translateY(-6px);
+  transition: opacity 0.2s ease, transform 0.2s ease;
   pointer-events: none;
-  text-shadow: 0 1px 4px rgba(0,0,0,0.6);
 }
-.vt-protect-note { color: var(--grey); font-size: 0.92rem; }
+.vt-player-wrap:hover .vt-player-meta,
+.vt-player-wrap.is-ui-visible .vt-player-meta {
+  opacity: 1;
+  transform: none;
+}
+.vt-player-meta h1 {
+  color: #fff;
+  font-size: clamp(1.05rem, 2.2vw, 1.55rem);
+  margin: 0;
+}
+.vt-player-meta .vt-subtitle,
+.vt-player-meta .vt-access {
+  color: rgba(255,255,255,0.86);
+  margin: 0.15rem 0 0;
+  font-size: 0.92rem;
+}
+.vt-copyright {
+  position: absolute;
+  left: 0.9rem;
+  bottom: 3.1rem;
+  margin: 0;
+  color: rgba(255,255,255,0.78);
+  font-size: 0.78rem;
+  letter-spacing: 0.01em;
+  pointer-events: none;
+  text-shadow: 0 1px 3px rgba(0,0,0,0.7);
+}
+@media (max-width: 640px) {
+  .vt-copyright {
+    bottom: 3.45rem;
+    left: 0.7rem;
+    max-width: calc(100% - 1.4rem);
+    font-size: 0.7rem;
+  }
+}
 .vt-my-list { display: flex; flex-direction: column; gap: 1rem; margin-top: 1.2rem; }
+.page-videothek .vt-grid { margin-top: 1.2rem; }
 .vt-my-card {
   background: var(--white);
   border-radius: var(--radius);

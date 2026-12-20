@@ -130,15 +130,7 @@
         slot.innerHTML = "";
         return;
       }
-      slot.innerHTML = '<a href="videothek-meine.html">Meine Videos</a> <a href="#" data-videothek-logout>Abmelden</a>';
-      var logout = slot.querySelector("[data-videothek-logout]");
-      if (logout) {
-        logout.addEventListener("click", async function (e) {
-          e.preventDefault();
-          await sb().auth.signOut();
-          window.location.href = "videothek.html";
-        });
-      }
+      slot.innerHTML = "";
     });
   }
 
