@@ -11,6 +11,14 @@ document.addEventListener("DOMContentLoaded", function () {
       toggle.classList.toggle("open");
     });
     nav.addEventListener("click", function (e) {
+      var moreBtn = e.target.closest("[data-more-nav-toggle]");
+      if (moreBtn) {
+        var wrap = moreBtn.closest(".vt-more-nav");
+        var open = wrap && wrap.classList.toggle("is-open");
+        moreBtn.setAttribute("aria-expanded", open ? "true" : "false");
+        moreBtn.textContent = open ? "Weitere Seiten ausblenden" : "Weitere Seiten";
+        return;
+      }
       if (!e.target.closest("a")) return;
       nav.classList.remove("open");
       toggle.classList.remove("open");
@@ -98,28 +106,36 @@ function applyCustomerAccountNav() {
   sb.auth.getSession().then(function (res) {
     var session = res && res.data ? res.data.session : null;
     if (!session) return null;
-    return sb.rpc("is_admin").then(function (admin) {
-      var isAdmin = !!(admin && admin.data);
-      var page = (location.pathname.split("/").pop() || "").toLowerCase();
-      var onVideothek = page.indexOf("videothek") === 0 && page !== "videothek-verwaltung.html";
-      if (document.querySelector(".admin-header")) return;
-      if (isAdmin && !onVideothek) return;
-      document.body.classList.add("vt-customer-session");
-      nav.innerHTML =
-        '<a href="index.html">Startseite</a>' +
-        '<a href="videothek.html">Videothek</a>' +
-        '<a href="videothek-meine.html">Meine Videos</a>' +
-        '<a href="videothek-konto-verwalten.html">Mein Konto</a>' +
-        '<a href="#" data-videothek-logout>Abmelden</a>';
-      var logout = nav.querySelector("[data-videothek-logout]");
-      if (logout) {
-        logout.addEventListener("click", async function (e) {
-          e.preventDefault();
-          await sb.auth.signOut();
-          window.location.href = "videothek.html";
-        });
-      }
-    });
+    if (document.querySelector(".admin-header")) return;
+    document.body.classList.add("vt-customer-session");
+    nav.innerHTML =
+      '<a href="videothek.html">Videothek</a>' +
+      '<a href="videothek-meine.html">Meine Videos</a>' +
+      '<a href="videothek-konto-verwalten.html">Mein Konto</a>' +
+      '<a href="#" data-videothek-logout>Abmelden</a>' +
+      '<div class="vt-more-nav">' +
+        '<button type="button" class="vt-more-toggle" data-more-nav-toggle aria-expanded="false">Weitere Seiten</button>' +
+        '<div class="vt-more-panel">' +
+          '<a href="index.html">Startseite</a>' +
+          '<a href="dienstleistungen.html">Dienstleistungen</a>' +
+          '<a href="akupunktur.html">Akupunktur</a>' +
+          '<a href="zahnheilkunde.html">Zahnheilkunde</a>' +
+          '<a href="index.html#dentalzentrum">Dentalzentrum</a>' +
+          '<a href="kurse.html">Kurse</a>' +
+          '<a href="index.html#kontakt">Kontakt</a>' +
+          '<a href="index.html#buch">Unser Buch</a>' +
+          '<a href="Bilder.html">Bilder</a>' +
+        "</div>" +
+      "</div>";
+    var logout = nav.querySelector("[data-videothek-logout]");
+    if (logout) {
+      logout.addEventListener("click", async function (e) {
+        e.preventDefault();
+        await sb.auth.signOut();
+        window.location.href = "videothek.html";
+      });
+    }
+    applyCoursesNavSetting();
   });
 }
 

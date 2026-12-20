@@ -922,13 +922,20 @@ body.page-donate #paypal-button-container > div + div {
     right: 0;
     background: var(--white);
     flex-direction: column;
+    flex-wrap: nowrap;
     align-items: stretch;
     padding: 0.8rem 1.2rem 1.2rem;
     box-shadow: var(--shadow);
     gap: 0.2rem;
   }
 
-  .main-nav.open { display: flex; }
+  .main-nav.open {
+    display: flex;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    max-height: calc(100vh - var(--header-height));
+    overflow-y: auto;
+  }
 
   .main-nav a { padding: 0.8rem 1rem; border-radius: 10px; text-align: center; }
 
@@ -3145,6 +3152,86 @@ body.page-donate #paypal-button-container > div + div {
 .page-player .vt-back:hover { color: #fff; background: rgba(0,0,0,0.75); }
 .page-player .vt-player-wrap { position: relative; }
 body.vt-customer-session .header-contact-mobile { display: none; }
+body.vt-customer-session .header-inner { position: relative; }
+.vt-more-nav { display: none; }
+.vt-more-toggle {
+  display: none;
+  width: 100%;
+  border: 0;
+  background: var(--blue-light);
+  color: var(--text);
+  font: inherit;
+  font-weight: 800;
+  padding: 0.8rem 1rem;
+  border-radius: 10px;
+  cursor: pointer;
+}
+.vt-more-panel { display: none; }
+@media (min-width: 861px) {
+  body.vt-customer-session .vt-more-nav {
+    display: block;
+    position: relative;
+  }
+  body.vt-customer-session .vt-more-toggle {
+    display: inline-block;
+    width: auto;
+    background: transparent;
+    padding: 0.5rem 0.85rem;
+    border-radius: 999px;
+  }
+  body.vt-customer-session .vt-more-toggle:hover {
+    background: var(--blue-light);
+    color: var(--blue-dark);
+  }
+  body.vt-customer-session .vt-more-panel {
+    position: absolute;
+    top: calc(100% + 0.35rem);
+    right: 0;
+    min-width: 15.5rem;
+    max-width: min(18rem, calc(100vw - 1.5rem));
+    background: var(--white);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 0.55rem;
+    flex-direction: column;
+    gap: 0.15rem;
+    z-index: 10001;
+  }
+  body.vt-customer-session .vt-more-nav.is-open .vt-more-panel { display: flex; }
+  body.vt-customer-session .vt-more-panel a {
+    display: block;
+    width: 100%;
+    text-align: left;
+    border-radius: 10px;
+  }
+}
+@media (max-width: 860px) {
+  body.vt-customer-session .main-nav.open .vt-more-nav {
+    display: flex;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    gap: 0.2rem;
+    width: 100%;
+    margin-top: 0.35rem;
+  }
+  body.vt-customer-session .vt-more-toggle { display: block; }
+  body.vt-customer-session .vt-more-nav.is-open .vt-more-panel {
+    display: flex;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    gap: 0.2rem;
+    width: 100%;
+    background: var(--blue-light);
+    border-radius: 12px;
+    padding: 0.35rem;
+  }
+  body.vt-customer-session .vt-more-panel a {
+    display: block;
+    width: 100%;
+    background: var(--white);
+    color: var(--blue-dark);
+  }
+}
 .vt-auth-wrap { max-width: 520px; }
 .vt-auth-wrap .course-field input {
   border: 1.5px solid #7f8b9c;
