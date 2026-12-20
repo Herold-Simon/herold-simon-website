@@ -13,10 +13,6 @@
         window.location.href = "videothek-konto.html";
         return;
       }
-      if (await window.VT.isAdminSession()) {
-        window.location.href = "videothek-verwaltung.html";
-        return;
-      }
       window.location.href = next;
     });
   }

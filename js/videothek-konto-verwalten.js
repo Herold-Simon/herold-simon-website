@@ -13,6 +13,10 @@
   window.VT.requireCustomer("videothek-konto-verwalten.html").then(function (session) {
     if (!session) return;
     if (emailEl) emailEl.textContent = session.user.email || "";
+    window.VT.isAdminSession().then(function (isAdmin) {
+      var danger = document.querySelector(".vt-account-danger");
+      if (isAdmin && danger) danger.style.display = "none";
+    });
 
     if (passwordForm) {
       passwordForm.addEventListener("submit", async function (e) {

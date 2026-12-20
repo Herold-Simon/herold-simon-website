@@ -22,10 +22,6 @@
 
   window.VT.getSession().then(async function (session) {
     if (!session) return;
-    if (await window.VT.isAdminSession()) {
-      window.location.href = "admin.html";
-      return;
-    }
     window.location.href = window.VT.takeNext("videothek.html");
   });
 
@@ -81,10 +77,6 @@
         loginErr.textContent = "Anmeldung fehlgeschlagen. Bitte E-Mail und Passwort prüfen.";
         btn.disabled = false;
         btn.textContent = "Anmelden";
-        return;
-      }
-      if (await window.VT.isAdminSession()) {
-        window.location.href = "admin.html";
         return;
       }
       window.location.href = window.VT.takeNext("videothek.html");

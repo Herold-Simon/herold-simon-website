@@ -90,10 +90,6 @@
       window.location.href = "videothek-konto.html";
       return null;
     }
-    if (await isAdminSession()) {
-      window.location.href = "videothek.html";
-      return null;
-    }
     return session;
   }
 
@@ -127,7 +123,7 @@
         return;
       }
       if (await isAdminSession()) {
-        slot.innerHTML = "";
+        slot.innerHTML = '<a href="videothek-meine.html">Meine Videos</a>';
         return;
       }
       slot.innerHTML = "";
