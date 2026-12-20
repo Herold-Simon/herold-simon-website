@@ -90,11 +90,13 @@
           </div>
           <div class="admin-image-field">
             <span class="admin-field-label">Video-Datei</span>
-            <label class="admin-dropzone admin-dropzone-sm">
+            <label class="admin-dropzone admin-dropzone-sm" data-video-dropzone>
               <input type="file" name="video_file" accept="video/mp4,video/webm,video/quicktime">
-              <span class="admin-dropzone-text">Video auswählen</span>
+              <span class="admin-dropzone-text" data-video-drop-text>Video auswählen</span>
               <span class="admin-dropzone-hint">MP4, WebM oder MOV. Dateien über 1080p oder sehr große Videos werden automatisch auf 1080p komprimiert.</span>
             </label>
+            <p class="admin-file-ok" data-video-selected hidden></p>
+            <video class="admin-video-preview" data-video-preview controls muted playsinline hidden></video>
             <p class="admin-block-sub" data-video-current></p>
             <div class="vt-upload-status" data-video-upload-status hidden>
               <p data-video-upload-label>Upload läuft …</p>

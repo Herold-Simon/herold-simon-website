@@ -221,6 +221,57 @@
     if (!videos.length) container.innerHTML = "<p class=\"admin-block-sub\">Bitte zuerst Videos anlegen.</p>";
   }
 
+  var selectedVideoUrl = "";
+
+  function formatFileSize(bytes) {
+    if (bytes < 1024 * 1024) {
+      return (bytes / 1024).toLocaleString("de-DE", { maximumFractionDigits: 1 }) + " KB";
+    }
+    return (bytes / (1024 * 1024)).toLocaleString("de-DE", { maximumFractionDigits: 1 }) + " MB";
+  }
+
+  function clearVideoSelection() {
+    var dropzone = qs("[data-video-dropzone]");
+    var dropText = qs("[data-video-drop-text]");
+    var selected = qs("[data-video-selected]");
+    var preview = qs("[data-video-preview]");
+    if (selectedVideoUrl) {
+      URL.revokeObjectURL(selectedVideoUrl);
+      selectedVideoUrl = "";
+    }
+    if (dropzone) dropzone.classList.remove("is-selected");
+    if (dropText) dropText.textContent = "Video auswählen";
+    if (selected) {
+      selected.hidden = true;
+      selected.textContent = "";
+    }
+    if (preview) {
+      preview.removeAttribute("src");
+      preview.hidden = true;
+      preview.load();
+    }
+  }
+
+  function showVideoSelection(file) {
+    var dropzone = qs("[data-video-dropzone]");
+    var dropText = qs("[data-video-drop-text]");
+    var selected = qs("[data-video-selected]");
+    var preview = qs("[data-video-preview]");
+    clearVideoSelection();
+    if (!file) return;
+    selectedVideoUrl = URL.createObjectURL(file);
+    if (dropzone) dropzone.classList.add("is-selected");
+    if (dropText) dropText.textContent = file.name;
+    if (selected) {
+      selected.hidden = false;
+      selected.textContent = "Datei ausgewählt: " + file.name + " (" + formatFileSize(file.size) + ")";
+    }
+    if (preview) {
+      preview.src = selectedVideoUrl;
+      preview.hidden = false;
+    }
+  }
+
   function startVideo(v) {
     editingVideo = v || null;
     var form = qs("[data-video-form]");
@@ -238,6 +289,7 @@
     var preview = qs("[data-thumb-preview]");
     if (v && v.thumbnail_url) { preview.src = window.SB.imgUrl(v.thumbnail_url); preview.style.display = ""; }
     else { preview.style.display = "none"; }
+    clearVideoSelection();
     qs("[data-video-current]").textContent = v && assets[v.id] ? "Aktuelles Video ist hochgeladen." : "";
     qs("[data-video-error]").textContent = "";
     setUploadStatus(false, "", 0);
@@ -280,6 +332,9 @@
     var img = qs("[data-thumb-preview]");
     img.src = URL.createObjectURL(e.target.files[0]);
     img.style.display = "";
+  });
+  qs("[data-video-form]").video_file.addEventListener("change", function (e) {
+    showVideoSelection(e.target.files[0] || null);
   });
   qs("[data-bundle-form]").thumbnail_file.addEventListener("change", function (e) {
     if (!e.target.files[0]) return;

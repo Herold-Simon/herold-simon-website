@@ -1244,6 +1244,23 @@ body.page-donate #paypal-button-container > div + div {
 .admin-dropzone-sm { padding: 1rem; }
 .admin-dropzone-text { font-weight: 700; color: var(--text); }
 .admin-dropzone-hint { font-size: 0.85rem; color: var(--grey); }
+.admin-dropzone.is-selected {
+  border-color: var(--blue);
+  background: var(--blue-light);
+}
+.admin-file-ok {
+  margin: 0.7rem 0 0;
+  font-weight: 700;
+  color: var(--blue);
+}
+.admin-video-preview {
+  display: block;
+  width: 100%;
+  max-width: 420px;
+  margin-top: 0.7rem;
+  border-radius: var(--radius);
+  background: #111;
+}
 
 /* ---------- Galerie-Gitter ---------- */
 .admin-gallery-grid {
@@ -3231,6 +3248,8 @@ body.vt-customer-session .header-contact-mobile { display: none; }
 .vt-link-url { word-break: break-all; font-size: 0.9rem; }
 .vt-qr { display: block; margin: 0.8rem 0; background: #fff; }
 .vt-discount-row { align-items: flex-start; }
+.admin-video-preview[hidden],
+.admin-file-ok[hidden] { display: none; }
 .vt-upload-status { margin-top: 0.8rem; }
 .vt-upload-status p { margin: 0 0 0.4rem; font-weight: 700; }
 .vt-progress {
