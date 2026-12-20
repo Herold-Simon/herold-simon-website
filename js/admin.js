@@ -26,6 +26,14 @@
     }, 3000);
   }
 
+  async function saveSiteSetting(key, value) {
+    var now = new Date().toISOString();
+    var upd = await sb.from("site_settings").update({ value: value, updated_at: now }).eq("key", key).select("key");
+    if (upd.error) return upd;
+    if (upd.data && upd.data.length) return upd;
+    return sb.from("site_settings").insert({ key: key, value: value, updated_at: now }).select("key");
+  }
+
   /* ---------- Rich-Text-Editor (Quill) ---------- */
   var quill = new Quill("#cv-editor", {
     theme: "snow",
@@ -527,10 +535,7 @@
   }
 
   async function saveLayout(showToast) {
-    var res = await sb.from("site_settings").upsert(
-      { key: "team_row_layout", value: teamLayout, updated_at: new Date().toISOString() },
-      { onConflict: "key" }
-    );
+    var res = await saveSiteSetting("team_row_layout", teamLayout);
     if (res.error) {
       toast("Reihen-Aufteilung konnte nicht gespeichert werden.", "error");
     } else if (showToast) {
@@ -709,10 +714,7 @@
   var siteQuizToggle = qs("[data-site-quiz-enabled]");
   if (siteQuizToggle) {
     siteQuizToggle.addEventListener("change", async function () {
-      var up = await sb.from("site_settings").upsert(
-        { key: "site_quiz_enabled", value: siteQuizToggle.checked, updated_at: new Date().toISOString() },
-        { onConflict: "key" }
-      );
+      var up = await saveSiteSetting("site_quiz_enabled", siteQuizToggle.checked);
       if (up.error) { toast("Fehler: " + up.error.message, "error"); siteQuizToggle.checked = !siteQuizToggle.checked; return; }
       toast(siteQuizToggle.checked ? "Website-Quiz aktiviert." : "Website-Quiz deaktiviert.", "success");
     });
@@ -721,10 +723,7 @@
   var videothekNavToggle = qs("[data-show-videothek-nav]");
   if (videothekNavToggle) {
     videothekNavToggle.addEventListener("change", async function () {
-      var up = await sb.from("site_settings").upsert(
-        { key: "show_videothek_nav", value: videothekNavToggle.checked, updated_at: new Date().toISOString() },
-        { onConflict: "key" }
-      );
+      var up = await saveSiteSetting("show_videothek_nav", videothekNavToggle.checked);
       if (up.error) {
         toast("Fehler: " + up.error.message, "error");
         videothekNavToggle.checked = !videothekNavToggle.checked;
@@ -765,20 +764,13 @@
         }
         var video = url ? { type: type, url: url } : null;
 
-        await Promise.all([
-          sb.from("site_settings").upsert(
-            { key: "courses_video", value: video, updated_at: new Date().toISOString() },
-            { onConflict: "key" }
-          ),
-          sb.from("site_settings").upsert(
-            { key: "courses_promo_text", value: { html: getPromo() }, updated_at: new Date().toISOString() },
-            { onConflict: "key" }
-          ),
-          sb.from("site_settings").upsert(
-            { key: "show_courses_nav", value: courseSettingsForm.show_courses_nav.checked, updated_at: new Date().toISOString() },
-            { onConflict: "key" }
-          ),
+        var saved = await Promise.all([
+          saveSiteSetting("courses_video", video),
+          saveSiteSetting("courses_promo_text", { html: getPromo() }),
+          saveSiteSetting("show_courses_nav", courseSettingsForm.show_courses_nav.checked)
         ]);
+        var saveErr = saved.find(function (r) { return r && r.error; });
+        if (saveErr) throw saveErr.error;
         await loadCourseSettings();
         toast("Kurse-Einstellungen gespeichert.", "success");
       } catch (ex) {
