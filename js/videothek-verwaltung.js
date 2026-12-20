@@ -214,25 +214,37 @@
     var list = qs("[data-video-list]");
     if (!list) return;
     var rows = Array.prototype.slice.call(list.querySelectorAll(".admin-list-row"));
+    var videoQueue = rows.map(function (row) { return row.getAttribute("data-id"); }).filter(Boolean);
+    var byId = {};
+    videos.concat(bundles).forEach(function (p) { byId[p.id] = p; });
+    var mixed = [];
+    videos.concat(bundles).slice().sort(function (a, b) {
+      return (Number(a.sort_order) || 0) - (Number(b.sort_order) || 0);
+    }).forEach(function (p) {
+      if (p.kind === "video") {
+        var nextId = videoQueue.shift();
+        if (nextId && byId[nextId]) mixed.push(byId[nextId]);
+      } else mixed.push(p);
+    });
+    videoQueue.forEach(function (id) {
+      if (byId[id]) mixed.push(byId[id]);
+    });
     var updates = [];
-    var ordered = [];
-    rows.forEach(function (row, idx) {
-      var id = row.getAttribute("data-id");
-      var video = videos.find(function (v) { return v.id === id; });
+    var orderedVideos = [];
+    mixed.forEach(function (item, idx) {
       var newOrder = idx + 1;
-      if (!video) return;
-      ordered.push(video);
-      if (video.sort_order !== newOrder) {
-        video.sort_order = newOrder;
-        updates.push(sb.from("video_products").update({ sort_order: newOrder }).eq("id", id));
+      if (item.kind === "video") orderedVideos.push(item);
+      if (Number(item.sort_order) !== newOrder) {
+        item.sort_order = newOrder;
+        updates.push(sb.from("video_products").update({ sort_order: newOrder }).eq("id", item.id));
       }
     });
-    if (ordered.length === videos.length) videos = ordered;
+    if (orderedVideos.length === videos.length) videos = orderedVideos;
     if (!updates.length) return;
     var results = await Promise.all(updates);
     var failed = results.find(function (r) { return r.error; });
     if (failed) toast("Reihenfolge konnte nicht gespeichert werden.", "error");
-    else toast("Reihenfolge gespeichert.", "success");
+    else toast("Reihenfolge für die Videothek gespeichert.", "success");
   }
 
   function renderVideos() {

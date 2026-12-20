@@ -102,15 +102,31 @@
     );
   }
 
+  function catalogOrder(a, b) {
+    var ao = Number(a.sort_order);
+    var bo = Number(b.sort_order);
+    if (!isFinite(ao)) ao = 0;
+    if (!isFinite(bo)) bo = 0;
+    if (ao !== bo) return ao - bo;
+    return String(a.title || "").localeCompare(String(b.title || ""), "de");
+  }
+
   function render() {
     var query = search ? search.value : "";
-    var ranked = products.map(function (p) {
-      return { product: p, score: fuzzyScore(query, p) };
-    }).filter(function (row) { return row.score > 0; });
-    ranked.sort(function (a, b) {
-      if (b.score !== a.score) return b.score - a.score;
-      return (a.product.sort_order || 0) - (b.product.sort_order || 0);
-    });
+    var ranked;
+    if (!normalize(query)) {
+      ranked = products.slice().sort(catalogOrder).map(function (p) {
+        return { product: p, score: 1 };
+      });
+    } else {
+      ranked = products.map(function (p) {
+        return { product: p, score: fuzzyScore(query, p) };
+      }).filter(function (row) { return row.score > 0; });
+      ranked.sort(function (a, b) {
+        if (b.score !== a.score) return b.score - a.score;
+        return catalogOrder(a.product, b.product);
+      });
+    }
     if (!products.length) {
       if (empty) empty.style.display = "";
       if (none) none.style.display = "none";
