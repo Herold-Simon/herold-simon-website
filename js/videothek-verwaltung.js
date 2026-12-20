@@ -1,0 +1,503 @@
+/* Admin: Videos, Bundles, Rabattcodes, Tracking-Links und Conversion. */
+(function () {
+  var sb = window.SB.get();
+  var gate = document.querySelector("[data-gate]");
+  var adminView = document.querySelector("[data-admin-view]");
+  var logoutLink = document.querySelector("[data-logout]");
+  var videos = [];
+  var bundles = [];
+  var assets = {};
+  var bundleItems = {};
+  var editingVideo = null;
+  var editingBundle = null;
+
+  var toastEl = document.querySelector("[data-toast]");
+  var toastTimer = null;
+  function toast(msg, type) {
+    if (!toastEl) return;
+    toastEl.textContent = msg;
+    toastEl.className = "admin-toast show" + (type ? " " + type : "");
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.className = "admin-toast"; }, 3000);
+  }
+
+  function qs(sel) { return document.querySelector(sel); }
+  function money(n) {
+    return Number(n || 0).toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " €";
+  }
+  function slugify(s) {
+    return String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+      .replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "") || "link";
+  }
+  function randomCode() {
+    var chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+    var out = "";
+    for (var i = 0; i < 8; i++) out += chars.charAt(Math.floor(Math.random() * chars.length));
+    return out;
+  }
+  function publicBase() {
+    return window.location.origin + window.location.pathname.replace(/videothek-verwaltung\.html$/, "");
+  }
+  function trackingUrl(slug) {
+    return publicBase() + "videothek.html?ref=" + encodeURIComponent(slug);
+  }
+
+  async function uploadFile(bucket, file) {
+    var ext = (file.name.split(".").pop() || "bin").toLowerCase();
+    var name = Date.now() + "_" + Math.random().toString(36).slice(2) + "." + ext;
+    var up = await sb.storage.from(bucket).upload(name, file, { cacheControl: "3600", upsert: false });
+    if (up.error) throw up.error;
+    if (bucket === "videothek-thumbs") return sb.storage.from(bucket).getPublicUrl(name).data.publicUrl;
+    return name;
+  }
+
+  function showTab(name) {
+    document.querySelectorAll("[data-admin-tab]").forEach(function (btn) {
+      btn.classList.toggle("active", btn.getAttribute("data-admin-tab") === name);
+    });
+    document.querySelectorAll("[data-admin-panel]").forEach(function (panel) {
+      panel.style.display = panel.getAttribute("data-admin-panel") === name ? "" : "none";
+    });
+  }
+  document.querySelectorAll("[data-admin-tab]").forEach(function (btn) {
+    btn.addEventListener("click", function () { showTab(btn.getAttribute("data-admin-tab")); });
+  });
+
+  function toggleRental(form, fieldSel) {
+    var field = form.querySelector(fieldSel);
+    if (field) field.style.display = form.sale_mode.value === "rent" ? "" : "none";
+  }
+
+  async function loadAll() {
+    var prod = await sb.from("video_products").select("*").order("sort_order", { ascending: true }).order("created_at", { ascending: false });
+    var all = prod.data || [];
+    videos = all.filter(function (p) { return p.kind === "video"; });
+    bundles = all.filter(function (p) { return p.kind === "bundle"; });
+    var assetRes = await sb.from("video_assets").select("product_id,storage_path");
+    assets = {};
+    (assetRes.data || []).forEach(function (a) { assets[a.product_id] = a.storage_path; });
+    var itemRes = await sb.from("video_bundle_items").select("bundle_id,video_id,sort_order").order("sort_order", { ascending: true });
+    bundleItems = {};
+    (itemRes.data || []).forEach(function (item) {
+      (bundleItems[item.bundle_id] = bundleItems[item.bundle_id] || []).push(item.video_id);
+    });
+    renderVideos();
+    renderBundles();
+    renderDiscountChecks();
+    await loadDiscounts();
+    await loadLinks();
+  }
+
+  function renderVideos() {
+    var list = qs("[data-video-list]");
+    if (!videos.length) { list.innerHTML = "<p class=\"admin-block-sub\">Noch keine Videos angelegt.</p>"; return; }
+    list.innerHTML = "";
+    videos.forEach(function (v) {
+      var row = document.createElement("div");
+      row.className = "admin-list-row";
+      row.innerHTML = "<span class=\"admin-list-name\"></span><span class=\"admin-list-order\"></span>";
+      row.querySelector(".admin-list-name").textContent = v.title + (v.published ? "" : " (verborgen)");
+      row.querySelector(".admin-list-order").textContent = money(v.price) + " · " + (v.sale_mode === "buy" ? "Kauf" : v.rental_hours + " Std.");
+      var edit = document.createElement("button");
+      edit.className = "btn btn-small";
+      edit.textContent = "Bearbeiten";
+      edit.addEventListener("click", function () { startVideo(v); });
+      var del = document.createElement("button");
+      del.className = "btn btn-small btn-danger";
+      del.textContent = "Löschen";
+      del.addEventListener("click", function () { deleteProduct(v); });
+      row.appendChild(edit);
+      row.appendChild(del);
+      list.appendChild(row);
+    });
+  }
+
+  function renderBundles() {
+    var list = qs("[data-bundle-list]");
+    if (!bundles.length) { list.innerHTML = "<p class=\"admin-block-sub\">Noch keine Bundles angelegt.</p>"; return; }
+    list.innerHTML = "";
+    bundles.forEach(function (b) {
+      var row = document.createElement("div");
+      row.className = "admin-list-row";
+      row.innerHTML = "<span class=\"admin-list-name\"></span><span class=\"admin-list-order\"></span>";
+      row.querySelector(".admin-list-name").textContent = b.title + (b.published ? "" : " (verborgen)");
+      row.querySelector(".admin-list-order").textContent = money(b.price) + " · " + ((bundleItems[b.id] || []).length) + " Videos";
+      var edit = document.createElement("button");
+      edit.className = "btn btn-small";
+      edit.textContent = "Bearbeiten";
+      edit.addEventListener("click", function () { startBundle(b); });
+      var del = document.createElement("button");
+      del.className = "btn btn-small btn-danger";
+      del.textContent = "Löschen";
+      del.addEventListener("click", function () { deleteProduct(b); });
+      row.appendChild(edit);
+      row.appendChild(del);
+      list.appendChild(row);
+    });
+  }
+
+  function fillChecks(container, selected) {
+    container.innerHTML = "";
+    videos.forEach(function (v) {
+      var label = document.createElement("label");
+      label.className = "admin-check-row";
+      var input = document.createElement("input");
+      input.type = "checkbox";
+      input.value = v.id;
+      input.checked = selected.indexOf(v.id) !== -1;
+      label.appendChild(input);
+      label.appendChild(document.createTextNode(v.title));
+      container.appendChild(label);
+    });
+    if (!videos.length) container.innerHTML = "<p class=\"admin-block-sub\">Bitte zuerst Videos anlegen.</p>";
+  }
+
+  function startVideo(v) {
+    editingVideo = v || null;
+    var form = qs("[data-video-form]");
+    qs("[data-video-form-title]").textContent = v ? "Video bearbeiten" : "Video hinzufügen";
+    form.id.value = v ? v.id : "";
+    form.title.value = v ? v.title : "";
+    form.subtitle.value = v ? (v.subtitle || "") : "";
+    form.author.value = v ? (v.author || "") : "";
+    form.price.value = v ? v.price : "";
+    form.sale_mode.value = v ? v.sale_mode : "rent";
+    form.rental_hours.value = v ? v.rental_hours : 72;
+    form.published.checked = v ? v.published !== false : true;
+    form.thumbnail_file.value = "";
+    form.video_file.value = "";
+    var preview = qs("[data-thumb-preview]");
+    if (v && v.thumbnail_url) { preview.src = window.SB.imgUrl(v.thumbnail_url); preview.style.display = ""; }
+    else { preview.style.display = "none"; }
+    qs("[data-video-current]").textContent = v && assets[v.id] ? "Aktuelles Video ist hochgeladen." : "";
+    toggleRental(form, "[data-rental-hours-field]");
+    form.style.display = "";
+    form.scrollIntoView({ behavior: "smooth" });
+  }
+
+  function startBundle(b) {
+    editingBundle = b || null;
+    var form = qs("[data-bundle-form]");
+    qs("[data-bundle-form-title]").textContent = b ? "Bundle bearbeiten" : "Bundle hinzufügen";
+    form.id.value = b ? b.id : "";
+    form.title.value = b ? b.title : "";
+    form.subtitle.value = b ? (b.subtitle || "") : "";
+    form.author.value = b ? (b.author || "") : "";
+    form.price.value = b ? b.price : "";
+    form.sale_mode.value = b ? b.sale_mode : "rent";
+    form.rental_hours.value = b ? b.rental_hours : 72;
+    form.published.checked = b ? b.published !== false : true;
+    form.thumbnail_file.value = "";
+    var preview = qs("[data-bundle-thumb-preview]");
+    if (b && b.thumbnail_url) { preview.src = window.SB.imgUrl(b.thumbnail_url); preview.style.display = ""; }
+    else { preview.style.display = "none"; }
+    fillChecks(qs("[data-bundle-video-checks]"), b ? (bundleItems[b.id] || []) : []);
+    toggleRental(form, "[data-bundle-rental-field]");
+    form.style.display = "";
+    form.scrollIntoView({ behavior: "smooth" });
+  }
+
+  qs("[data-new-video]").addEventListener("click", function () { startVideo(null); });
+  qs("[data-cancel-video]").addEventListener("click", function () { qs("[data-video-form]").style.display = "none"; });
+  qs("[data-new-bundle]").addEventListener("click", function () { startBundle(null); });
+  qs("[data-cancel-bundle]").addEventListener("click", function () { qs("[data-bundle-form]").style.display = "none"; });
+  qs("[data-video-form]").sale_mode.addEventListener("change", function () { toggleRental(qs("[data-video-form]"), "[data-rental-hours-field]"); });
+  qs("[data-bundle-form]").sale_mode.addEventListener("change", function () { toggleRental(qs("[data-bundle-form]"), "[data-bundle-rental-field]"); });
+
+  qs("[data-video-form]").thumbnail_file.addEventListener("change", function (e) {
+    if (!e.target.files[0]) return;
+    var img = qs("[data-thumb-preview]");
+    img.src = URL.createObjectURL(e.target.files[0]);
+    img.style.display = "";
+  });
+  qs("[data-bundle-form]").thumbnail_file.addEventListener("change", function (e) {
+    if (!e.target.files[0]) return;
+    var img = qs("[data-bundle-thumb-preview]");
+    img.src = URL.createObjectURL(e.target.files[0]);
+    img.style.display = "";
+  });
+
+  qs("[data-video-form]").addEventListener("submit", async function (e) {
+    e.preventDefault();
+    var form = e.target;
+    var err = qs("[data-video-error]");
+    err.textContent = "";
+    var btn = form.querySelector('button[type="submit"]');
+    btn.disabled = true;
+    try {
+      var thumb = editingVideo ? editingVideo.thumbnail_url : "";
+      if (form.thumbnail_file.files[0]) thumb = await uploadFile("videothek-thumbs", form.thumbnail_file.files[0]);
+      if (!thumb) throw new Error("Bitte ein Thumbnail auswählen.");
+      var row = {
+        kind: "video",
+        title: form.title.value.trim(),
+        subtitle: form.subtitle.value.trim(),
+        author: form.author.value.trim(),
+        thumbnail_url: thumb,
+        price: Number(form.price.value),
+        sale_mode: form.sale_mode.value,
+        rental_hours: parseInt(form.rental_hours.value, 10) || 72,
+        published: form.published.checked,
+        updated_at: new Date().toISOString()
+      };
+      var productId = editingVideo ? editingVideo.id : null;
+      if (editingVideo) {
+        var up = await sb.from("video_products").update(row).eq("id", editingVideo.id);
+        if (up.error) throw up.error;
+      } else {
+        var ins = await sb.from("video_products").insert(row).select("id").single();
+        if (ins.error) throw ins.error;
+        productId = ins.data.id;
+      }
+      if (form.video_file.files[0]) {
+        var path = await uploadFile("videothek-videos", form.video_file.files[0]);
+        var asset = await sb.from("video_assets").upsert({ product_id: productId, storage_path: path });
+        if (asset.error) throw asset.error;
+      } else if (!editingVideo) {
+        throw new Error("Bitte eine Video-Datei hochladen.");
+      }
+      form.style.display = "none";
+      await loadAll();
+      toast("Video gespeichert.", "success");
+    } catch (ex) {
+      err.textContent = ex.message || String(ex);
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  qs("[data-bundle-form]").addEventListener("submit", async function (e) {
+    e.preventDefault();
+    var form = e.target;
+    var err = qs("[data-bundle-error]");
+    err.textContent = "";
+    var selected = Array.prototype.map.call(form.querySelectorAll("[data-bundle-video-checks] input:checked"), function (i) { return i.value; });
+    if (!selected.length) { err.textContent = "Bitte mindestens ein Video auswählen."; return; }
+    var btn = form.querySelector('button[type="submit"]');
+    btn.disabled = true;
+    try {
+      var thumb = editingBundle ? editingBundle.thumbnail_url : "";
+      if (form.thumbnail_file.files[0]) thumb = await uploadFile("videothek-thumbs", form.thumbnail_file.files[0]);
+      if (!thumb) throw new Error("Bitte ein Thumbnail auswählen.");
+      var row = {
+        kind: "bundle",
+        title: form.title.value.trim(),
+        subtitle: form.subtitle.value.trim(),
+        author: form.author.value.trim(),
+        thumbnail_url: thumb,
+        price: Number(form.price.value),
+        sale_mode: form.sale_mode.value,
+        rental_hours: parseInt(form.rental_hours.value, 10) || 72,
+        published: form.published.checked,
+        updated_at: new Date().toISOString()
+      };
+      var bundleId = editingBundle ? editingBundle.id : null;
+      if (editingBundle) {
+        var up = await sb.from("video_products").update(row).eq("id", editingBundle.id);
+        if (up.error) throw up.error;
+        await sb.from("video_bundle_items").delete().eq("bundle_id", bundleId);
+      } else {
+        var ins = await sb.from("video_products").insert(row).select("id").single();
+        if (ins.error) throw ins.error;
+        bundleId = ins.data.id;
+      }
+      var items = selected.map(function (vid, idx) { return { bundle_id: bundleId, video_id: vid, sort_order: idx }; });
+      var itemIns = await sb.from("video_bundle_items").insert(items);
+      if (itemIns.error) throw itemIns.error;
+      form.style.display = "none";
+      await loadAll();
+      toast("Bundle gespeichert.", "success");
+    } catch (ex) {
+      err.textContent = ex.message || String(ex);
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  async function deleteProduct(p) {
+    if (!window.confirm('"' + p.title + '" wirklich löschen?')) return;
+    var res = await sb.from("video_products").delete().eq("id", p.id);
+    if (res.error) { toast(res.error.message, "error"); return; }
+    await loadAll();
+    toast("Gelöscht.", "success");
+  }
+
+  function renderDiscountChecks() {
+    var box = qs("[data-discount-checks]");
+    var all = videos.concat(bundles);
+    box.innerHTML = "";
+    all.forEach(function (p) {
+      var label = document.createElement("label");
+      label.className = "admin-check-row";
+      var input = document.createElement("input");
+      input.type = "checkbox";
+      input.value = p.id;
+      label.appendChild(input);
+      label.appendChild(document.createTextNode(p.title + (p.kind === "bundle" ? " (Bundle)" : "")));
+      box.appendChild(label);
+    });
+  }
+
+  qs("[data-discount-form]").addEventListener("submit", async function (e) {
+    e.preventDefault();
+    var err = qs("[data-discount-error]");
+    err.textContent = "";
+    var percent = parseInt(e.target.percent.value, 10);
+    var selected = Array.prototype.map.call(document.querySelectorAll("[data-discount-checks] input:checked"), function (i) { return i.value; });
+    if (!selected.length) { err.textContent = "Bitte mindestens ein Video oder Bundle auswählen."; return; }
+    var code = randomCode();
+    var ins = await sb.from("video_discount_codes").insert({ code: code, percent: percent, active: true }).select("id").single();
+    if (ins.error) { err.textContent = ins.error.message; return; }
+    var links = selected.map(function (pid) { return { code_id: ins.data.id, product_id: pid }; });
+    var rel = await sb.from("video_discount_code_products").insert(links);
+    if (rel.error) { err.textContent = rel.error.message; return; }
+    e.target.reset();
+    e.target.percent.value = 10;
+    renderDiscountChecks();
+    await loadDiscounts();
+    toast("Rabattcode " + code + " erstellt.", "success");
+  });
+
+  async function loadDiscounts() {
+    var codes = await sb.from("video_discount_codes").select("*").order("created_at", { ascending: false });
+    var rels = await sb.from("video_discount_code_products").select("code_id,product_id");
+    var names = {};
+    videos.concat(bundles).forEach(function (p) { names[p.id] = p.title; });
+    var byCode = {};
+    (rels.data || []).forEach(function (r) { (byCode[r.code_id] = byCode[r.code_id] || []).push(names[r.product_id] || r.product_id); });
+    var list = qs("[data-discount-list]");
+    list.innerHTML = "";
+    (codes.data || []).forEach(function (c) {
+      var row = document.createElement("div");
+      row.className = "admin-list-row vt-discount-row";
+      row.innerHTML = "<span class=\"admin-list-name\"></span><span class=\"admin-list-order\"></span>";
+      row.querySelector(".admin-list-name").textContent = c.code + " · " + c.percent + " %";
+      row.querySelector(".admin-list-order").textContent = (byCode[c.id] || []).join(", ");
+      var toggle = document.createElement("button");
+      toggle.className = "btn btn-small btn-outline";
+      toggle.textContent = c.active ? "Deaktivieren" : "Aktivieren";
+      toggle.addEventListener("click", async function () {
+        await sb.from("video_discount_codes").update({ active: !c.active }).eq("id", c.id);
+        loadDiscounts();
+      });
+      var del = document.createElement("button");
+      del.className = "btn btn-small btn-danger";
+      del.textContent = "Löschen";
+      del.addEventListener("click", async function () {
+        await sb.from("video_discount_codes").delete().eq("id", c.id);
+        loadDiscounts();
+      });
+      row.appendChild(toggle);
+      row.appendChild(del);
+      list.appendChild(row);
+    });
+  }
+
+  qs("[data-link-form]").addEventListener("submit", async function (e) {
+    e.preventDefault();
+    var err = qs("[data-link-error]");
+    err.textContent = "";
+    var name = e.target.name.value.trim();
+    var base = slugify(name);
+    var slug = base;
+    var n = 2;
+    while (true) {
+      var exists = await sb.from("video_tracking_links").select("id").eq("slug", slug).maybeSingle();
+      if (!exists.data) break;
+      slug = base + "-" + n;
+      n += 1;
+    }
+    var ins = await sb.from("video_tracking_links").insert({ name: name, slug: slug });
+    if (ins.error) { err.textContent = ins.error.message; return; }
+    e.target.reset();
+    await loadLinks();
+    toast("Link erstellt.", "success");
+  });
+
+  async function loadLinks() {
+    var links = await sb.from("video_tracking_links").select("*").order("created_at", { ascending: false });
+    var visits = await sb.from("video_tracking_visits").select("link_id,visitor_key");
+    var purchases = await sb.from("video_purchases").select("tracking_link_id,amount");
+    var visitCount = {};
+    var unique = {};
+    (visits.data || []).forEach(function (v) {
+      visitCount[v.link_id] = (visitCount[v.link_id] || 0) + 1;
+      unique[v.link_id] = unique[v.link_id] || {};
+      unique[v.link_id][v.visitor_key] = true;
+    });
+    var buyCount = {};
+    var revenue = {};
+    (purchases.data || []).forEach(function (p) {
+      if (!p.tracking_link_id) return;
+      buyCount[p.tracking_link_id] = (buyCount[p.tracking_link_id] || 0) + 1;
+      revenue[p.tracking_link_id] = (revenue[p.tracking_link_id] || 0) + Number(p.amount || 0);
+    });
+
+    var wrap = qs("[data-link-list]");
+    wrap.innerHTML = "";
+    (links.data || []).forEach(function (link) {
+      var people = unique[link.id] ? Object.keys(unique[link.id]).length : 0;
+      var buys = buyCount[link.id] || 0;
+      var rate = people ? Math.round((buys / people) * 1000) / 10 : 0;
+      var card = document.createElement("article");
+      card.className = "admin-card vt-link-card";
+      card.innerHTML =
+        "<h3></h3>" +
+        '<p class="vt-link-url"></p>' +
+        '<canvas class="vt-qr" width="180" height="180"></canvas>' +
+        '<div class="review-stats vt-link-stats"></div>' +
+        '<div class="admin-actions"></div>';
+      card.querySelector("h3").textContent = link.name;
+      card.querySelector(".vt-link-url").textContent = trackingUrl(link.slug);
+      card.querySelector(".vt-link-stats").innerHTML =
+        '<div class="review-stat"><strong>' + (visitCount[link.id] || 0) + "</strong><span>Besuche</span></div>" +
+        '<div class="review-stat"><strong>' + people + "</strong><span>Personen</span></div>" +
+        '<div class="review-stat"><strong>' + buys + "</strong><span>Käufe</span></div>" +
+        '<div class="review-stat"><strong>' + rate.toLocaleString("de-DE") + " %</strong><span>Kauf-Conversion-Rate</span></div>" +
+        '<div class="review-stat"><strong>' + money(revenue[link.id] || 0) + "</strong><span>Umsatz</span></div>";
+      var canvas = card.querySelector("canvas");
+      if (window.QRCode) QRCode.toCanvas(canvas, trackingUrl(link.slug), { width: 180, margin: 1 });
+      var copy = document.createElement("button");
+      copy.className = "btn btn-small";
+      copy.textContent = "Link kopieren";
+      copy.addEventListener("click", function () {
+        navigator.clipboard.writeText(trackingUrl(link.slug)).then(function () { toast("Link kopiert.", "success"); });
+      });
+      var download = document.createElement("button");
+      download.className = "btn btn-small btn-outline";
+      download.textContent = "QR-Code speichern";
+      download.addEventListener("click", function () {
+        var a = document.createElement("a");
+        a.href = canvas.toDataURL("image/png");
+        a.download = "qr-" + link.slug + ".png";
+        a.click();
+      });
+      var del = document.createElement("button");
+      del.className = "btn btn-small btn-danger";
+      del.textContent = "Löschen";
+      del.addEventListener("click", async function () {
+        if (!window.confirm("Diesen Link wirklich löschen?")) return;
+        await sb.from("video_tracking_links").delete().eq("id", link.id);
+        loadLinks();
+      });
+      var actions = card.querySelector(".admin-actions");
+      actions.appendChild(copy);
+      actions.appendChild(download);
+      actions.appendChild(del);
+      wrap.appendChild(card);
+    });
+  }
+
+  logoutLink.addEventListener("click", async function (e) {
+    e.preventDefault();
+    await sb.auth.signOut();
+    window.location.href = "admin.html";
+  });
+
+  window.requireAdminPage(sb, async function () {
+    if (gate) gate.style.display = "none";
+    adminView.style.display = "";
+    logoutLink.style.display = "";
+    await loadAll();
+  });
+})();

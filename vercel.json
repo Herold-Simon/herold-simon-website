@@ -2,6 +2,13 @@
   "rewrites": [
     { "source": "/admin", "destination": "/admin.html" },
     { "source": "/kurse", "destination": "/kurse.html" },
+    { "source": "/videothek", "destination": "/videothek.html" },
+    { "source": "/videothek-konto", "destination": "/videothek-konto.html" },
+    { "source": "/videothek-kasse", "destination": "/videothek-kasse.html" },
+    { "source": "/videothek-produkt", "destination": "/videothek-produkt.html" },
+    { "source": "/videothek-ansehen", "destination": "/videothek-ansehen.html" },
+    { "source": "/videothek-meine", "destination": "/videothek-meine.html" },
+    { "source": "/videothek-verwaltung", "destination": "/videothek-verwaltung.html" },
     { "source": "/kurs-anmeldung", "destination": "/kurs-anmeldung.html" },
     { "source": "/kurs-erfolg", "destination": "/kurs-erfolg.html" },
     { "source": "/kurs-admin", "destination": "/kurs-admin.html" },

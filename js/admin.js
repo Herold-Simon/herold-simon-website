@@ -154,7 +154,12 @@
   async function init() {
     var session = (await sb.auth.getSession()).data.session;
     if (session) {
-      showAdmin();
+      var admin = await sb.rpc("is_admin");
+      if (admin.data) showAdmin();
+      else {
+        await sb.auth.signOut();
+        showLogin();
+      }
     } else {
       showLogin();
     }
@@ -184,6 +189,12 @@
     var password = e.target.password.value;
     var res = await sb.auth.signInWithPassword({ email: ADMIN_EMAIL, password: password });
     if (res.error) {
+      err.textContent = "Anmeldung fehlgeschlagen. Bitte Passwort prüfen.";
+      return;
+    }
+    var admin = await sb.rpc("is_admin");
+    if (!admin.data) {
+      await sb.auth.signOut();
       err.textContent = "Anmeldung fehlgeschlagen. Bitte Passwort prüfen.";
       return;
     }

@@ -29,6 +29,8 @@
   (async function init() {
     var session = (await sb.auth.getSession()).data.session;
     if (!session) { window.location.href = "admin.html"; return; }
+    var admin = await sb.rpc("is_admin");
+    if (!admin.data) { await sb.auth.signOut(); window.location.href = "admin.html"; return; }
     if (gate) gate.style.display = "none";
     adminView.style.display = "";
     if (logoutLink) logoutLink.style.display = "";

@@ -1,0 +1,93 @@
+/* Konto erstellen oder anmelden – ohne E-Mail-Bestätigung und ohne 2FA. */
+(function () {
+  if (!window.SB || !window.VT) return;
+  var sb = window.VT.sb();
+  var registerForm = document.querySelector("[data-register-form]");
+  var loginForm = document.querySelector("[data-login-form]");
+  var registerErr = document.querySelector("[data-register-error]");
+  var loginErr = document.querySelector("[data-login-error]");
+
+  function showTab(name) {
+    document.querySelectorAll("[data-auth-tab]").forEach(function (btn) {
+      btn.classList.toggle("is-active", btn.getAttribute("data-auth-tab") === name);
+    });
+    document.querySelectorAll("[data-auth-panel]").forEach(function (panel) {
+      panel.style.display = panel.getAttribute("data-auth-panel") === name ? "" : "none";
+    });
+  }
+
+  document.querySelectorAll("[data-auth-tab]").forEach(function (btn) {
+    btn.addEventListener("click", function () { showTab(btn.getAttribute("data-auth-tab")); });
+  });
+
+  window.VT.getSession().then(async function (session) {
+    if (!session) return;
+    if (await window.VT.isAdminSession()) {
+      window.location.href = "admin.html";
+      return;
+    }
+    window.location.href = window.VT.takeNext("videothek.html");
+  });
+
+  if (registerForm) {
+    registerForm.addEventListener("submit", async function (e) {
+      e.preventDefault();
+      registerErr.textContent = "";
+      var email = registerForm.email.value.trim();
+      var password = registerForm.password.value;
+      var password2 = registerForm.password2.value;
+      if (email.toLowerCase() === window.VT.ADMIN_EMAIL) {
+        registerErr.textContent = "Diese E-Mail-Adresse kann hier nicht verwendet werden.";
+        return;
+      }
+      if (password.length < 8) {
+        registerErr.textContent = "Das Passwort muss mindestens 8 Zeichen haben.";
+        return;
+      }
+      if (password !== password2) {
+        registerErr.textContent = "Die Passwörter stimmen nicht überein.";
+        return;
+      }
+      var btn = registerForm.querySelector('button[type="submit"]');
+      btn.disabled = true;
+      btn.textContent = "Konto wird erstellt …";
+      try {
+        var sign = await sb.auth.signUp({ email: email, password: password });
+        if (sign.error) throw sign.error;
+        if (!sign.data.session) {
+          var login = await sb.auth.signInWithPassword({ email: email, password: password });
+          if (login.error) throw login.error;
+        }
+        window.location.href = window.VT.takeNext("videothek.html");
+      } catch (ex) {
+        registerErr.textContent = ex.message || "Konto konnte nicht erstellt werden.";
+        btn.disabled = false;
+        btn.textContent = "Konto erstellen";
+      }
+    });
+  }
+
+  if (loginForm) {
+    loginForm.addEventListener("submit", async function (e) {
+      e.preventDefault();
+      loginErr.textContent = "";
+      var email = loginForm.email.value.trim();
+      var password = loginForm.password.value;
+      var btn = loginForm.querySelector('button[type="submit"]');
+      btn.disabled = true;
+      btn.textContent = "Anmeldung …";
+      var res = await sb.auth.signInWithPassword({ email: email, password: password });
+      if (res.error) {
+        loginErr.textContent = "Anmeldung fehlgeschlagen. Bitte E-Mail und Passwort prüfen.";
+        btn.disabled = false;
+        btn.textContent = "Anmelden";
+        return;
+      }
+      if (await window.VT.isAdminSession()) {
+        window.location.href = "admin.html";
+        return;
+      }
+      window.location.href = window.VT.takeNext("videothek.html");
+    });
+  }
+})();

@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Videothek verwalten – Dr. Herold &amp; Dr. Simon</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+  <link rel="icon" href="Bilder/logo%20favicon/logo.ico" type="image/x-icon">
+  <link rel="stylesheet" href="css/style.css">
+  <script>
+    window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+  </script>
+  <script defer src="/_vercel/insights/script.js"></script>
+</head>
+<body>
+  <header class="site-header admin-header">
+    <div class="container header-inner">
+      <a class="logo-link" href="index.html">
+        <img src="Bilder/logo.png" alt="Logo – Tierärztliche Gemeinschaftspraxis Dr. Herold &amp; Dr. Simon">
+      </a>
+      <nav class="main-nav">
+        <a href="admin.html">Zurück zur Verwaltung</a>
+        <a href="videothek.html" target="_blank" rel="noopener">Videothek ansehen</a>
+        <a href="#" class="btn btn-small btn-outline" data-logout style="display:none;">Abmelden</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="admin-gate" data-gate>
+    <p>Bitte anmelden … Sie werden weitergeleitet.</p>
+  </div>
+
+  <main class="section admin-panel" data-admin-view style="display:none;">
+    <div class="container">
+      <div class="admin-page-head">
+        <h1>Videothek verwalten</h1>
+        <p>Videos, Bundles, Rabattcodes und Tracking-Links mit QR-Codes.</p>
+      </div>
+
+      <div class="vt-admin-tabs">
+        <button type="button" class="kurs-nav-btn active" data-admin-tab="videos">Videos</button>
+        <button type="button" class="kurs-nav-btn" data-admin-tab="bundles">Bundles</button>
+        <button type="button" class="kurs-nav-btn" data-admin-tab="discounts">Rabattcodes</button>
+        <button type="button" class="kurs-nav-btn" data-admin-tab="links">Links &amp; QR-Codes</button>
+      </div>
+
+      <section class="admin-block" data-admin-panel="videos">
+        <div class="admin-block-head">
+          <div>
+            <h2>Videos</h2>
+            <p class="admin-block-sub">Einzelne Videos zum Mieten oder dauerhaften Verkauf.</p>
+          </div>
+          <button class="btn" type="button" data-new-video>+ Video hinzufügen</button>
+        </div>
+        <div class="admin-list" data-video-list></div>
+        <form class="admin-form admin-card" data-video-form style="display:none;">
+          <h3 data-video-form-title>Video hinzufügen</h3>
+          <input type="hidden" name="id">
+          <div class="admin-form-grid">
+            <label>Titel <input type="text" name="title" required></label>
+            <label>Untertitel <input type="text" name="subtitle"></label>
+          </div>
+          <div class="admin-form-grid">
+            <label>Autor <input type="text" name="author"></label>
+            <label>Preis (€) <input type="number" name="price" min="0" step="0.01" required></label>
+          </div>
+          <div class="admin-form-grid">
+            <label>Verkaufsart
+              <select name="sale_mode">
+                <option value="rent">Mieten</option>
+                <option value="buy">Dauerhaft verkaufen</option>
+              </select>
+            </label>
+            <label data-rental-hours-field>Mietdauer (Stunden)
+              <input type="number" name="rental_hours" min="1" value="72">
+            </label>
+          </div>
+          <label class="admin-check-row"><input type="checkbox" name="published" checked> Auf der Videothek-Seite anzeigen</label>
+          <div class="admin-image-field">
+            <span class="admin-field-label">Thumbnail</span>
+            <img data-thumb-preview class="admin-thumb" alt="" style="display:none;">
+            <label class="admin-dropzone admin-dropzone-sm">
+              <input type="file" name="thumbnail_file" accept="image/*">
+              <span class="admin-dropzone-text">Bild auswählen</span>
+            </label>
+          </div>
+          <div class="admin-image-field">
+            <span class="admin-field-label">Video-Datei</span>
+            <label class="admin-dropzone admin-dropzone-sm">
+              <input type="file" name="video_file" accept="video/mp4,video/webm,video/quicktime">
+              <span class="admin-dropzone-text">Video auswählen</span>
+              <span class="admin-dropzone-hint">MP4, WebM oder MOV, max. 500 MB</span>
+            </label>
+            <p class="admin-block-sub" data-video-current></p>
+          </div>
+          <div class="admin-actions">
+            <button type="submit" class="btn">Speichern</button>
+            <button type="button" class="btn btn-outline" data-cancel-video>Abbrechen</button>
+          </div>
+          <p class="admin-error" data-video-error></p>
+        </form>
+      </section>
+
+      <section class="admin-block" data-admin-panel="bundles" style="display:none;">
+        <div class="admin-block-head">
+          <div>
+            <h2>Video-Bundles</h2>
+            <p class="admin-block-sub">Mehrere Videos zu einem gemeinsamen Preis.</p>
+          </div>
+          <button class="btn" type="button" data-new-bundle>+ Bundle hinzufügen</button>
+        </div>
+        <div class="admin-list" data-bundle-list></div>
+        <form class="admin-form admin-card" data-bundle-form style="display:none;">
+          <h3 data-bundle-form-title>Bundle hinzufügen</h3>
+          <input type="hidden" name="id">
+          <div class="admin-form-grid">
+            <label>Titel <input type="text" name="title" required></label>
+            <label>Untertitel <input type="text" name="subtitle"></label>
+          </div>
+          <div class="admin-form-grid">
+            <label>Autor <input type="text" name="author"></label>
+            <label>Preis (€) <input type="number" name="price" min="0" step="0.01" required></label>
+          </div>
+          <div class="admin-form-grid">
+            <label>Verkaufsart
+              <select name="sale_mode">
+                <option value="rent">Mieten</option>
+                <option value="buy">Dauerhaft verkaufen</option>
+              </select>
+            </label>
+            <label data-bundle-rental-field>Mietdauer (Stunden)
+              <input type="number" name="rental_hours" min="1" value="72">
+            </label>
+          </div>
+          <label class="admin-check-row"><input type="checkbox" name="published" checked> Auf der Videothek-Seite anzeigen</label>
+          <div class="admin-image-field">
+            <span class="admin-field-label">Thumbnail</span>
+            <img data-bundle-thumb-preview class="admin-thumb" alt="" style="display:none;">
+            <label class="admin-dropzone admin-dropzone-sm">
+              <input type="file" name="thumbnail_file" accept="image/*">
+              <span class="admin-dropzone-text">Bild auswählen</span>
+            </label>
+          </div>
+          <div>
+            <span class="admin-field-label">Videos im Bundle</span>
+            <div class="vt-check-list" data-bundle-video-checks></div>
+          </div>
+          <div class="admin-actions">
+            <button type="submit" class="btn">Speichern</button>
+            <button type="button" class="btn btn-outline" data-cancel-bundle>Abbrechen</button>
+          </div>
+          <p class="admin-error" data-bundle-error></p>
+        </form>
+      </section>
+
+      <section class="admin-block" data-admin-panel="discounts" style="display:none;">
+        <div class="admin-block-head">
+          <div>
+            <h2>Rabattcodes</h2>
+            <p class="admin-block-sub">Wählen Sie Videos oder Bundles aus und erzeugen Sie einen Code mit Prozent-Rabatt. Bei 100 % entfällt die Zahlung.</p>
+          </div>
+        </div>
+        <form class="admin-form admin-card" data-discount-form>
+          <label>Rabatt in Prozent
+            <input type="number" name="percent" min="1" max="100" value="10" required>
+          </label>
+          <div>
+            <span class="admin-field-label">Gültig für</span>
+            <div class="vt-check-list" data-discount-checks></div>
+          </div>
+          <div class="admin-actions">
+            <button type="submit" class="btn">Rabattcode generieren</button>
+          </div>
+          <p class="admin-error" data-discount-error></p>
+        </form>
+        <div class="admin-list" data-discount-list></div>
+      </section>
+
+      <section class="admin-block" data-admin-panel="links" style="display:none;">
+        <div class="admin-block-head">
+          <div>
+            <h2>Links und QR-Codes</h2>
+            <p class="admin-block-sub">Der Name dient nur der Auswertung. Die URL bleibt davon unabhängig.</p>
+          </div>
+        </div>
+        <form class="admin-form admin-card" data-link-form>
+          <label>Name für Link und QR-Code
+            <input type="text" name="name" required placeholder="z. B. Flyer Praxis, Instagram Story">
+          </label>
+          <div class="admin-actions">
+            <button type="submit" class="btn">Link und QR-Code erstellen</button>
+          </div>
+          <p class="admin-error" data-link-error></p>
+        </form>
+        <div class="vt-link-grid" data-link-list></div>
+      </section>
+    </div>
+  </main>
+
+  <div class="admin-toast" data-toast></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js"></script>
+  <script src="js/supabase-config.js"></script>
+  <script src="js/admin-guard.js"></script>
+  <script src="js/videothek-verwaltung.js"></script>
+</body>
+</html>

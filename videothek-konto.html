@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Konto – Videothek – Dr. Herold &amp; Dr. Simon</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+  <link rel="icon" href="Bilder/logo%20favicon/logo.ico" type="image/x-icon">
+  <link rel="stylesheet" href="css/style.css">
+  <script>
+    window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+  </script>
+  <script defer src="/_vercel/insights/script.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="logo-link" href="index.html">
+        <img src="Bilder/logo.png" alt="Logo – Tierärztliche Gemeinschaftspraxis Dr. Herold &amp; Dr. Simon">
+      </a>
+      <a class="header-contact-mobile" href="index.html#kontakt">Kontakt</a>
+      <button class="nav-toggle" aria-label="Menü öffnen">
+        <span></span><span></span><span></span>
+      </button>
+      <nav class="main-nav">
+        <a href="index.html">Home</a>
+        <a href="kurse.html">Kurse</a>
+        <a href="videothek.html">Videothek</a>
+        <a href="index.html#kontakt">Kontakt</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="section">
+    <div class="container vt-auth-wrap">
+      <h1>Konto für die Videothek</h1>
+      <p>Erstellen Sie ein Konto mit E-Mail und Passwort oder melden Sie sich an. Eine E-Mail-Bestätigung ist nicht nötig.</p>
+
+      <div class="vt-auth-tabs">
+        <button type="button" class="vt-auth-tab is-active" data-auth-tab="register">Konto erstellen</button>
+        <button type="button" class="vt-auth-tab" data-auth-tab="login">Anmelden</button>
+      </div>
+
+      <div class="course-form-card" data-auth-panel="register">
+        <form data-register-form>
+          <label class="course-field">
+            <span>E-Mail</span>
+            <input type="email" name="email" autocomplete="email" required>
+          </label>
+          <label class="course-field">
+            <span>Passwort</span>
+            <input type="password" name="password" autocomplete="new-password" minlength="8" required>
+          </label>
+          <label class="course-field">
+            <span>Passwort wiederholen</span>
+            <input type="password" name="password2" autocomplete="new-password" minlength="8" required>
+          </label>
+          <button type="submit" class="btn course-form-btn">Konto erstellen</button>
+          <p class="admin-error" data-register-error></p>
+        </form>
+      </div>
+
+      <div class="course-form-card" data-auth-panel="login" style="display:none;">
+        <form data-login-form>
+          <label class="course-field">
+            <span>E-Mail</span>
+            <input type="email" name="email" autocomplete="email" required>
+          </label>
+          <label class="course-field">
+            <span>Passwort</span>
+            <input type="password" name="password" autocomplete="current-password" required>
+          </label>
+          <button type="submit" class="btn course-form-btn">Anmelden</button>
+          <p class="admin-error" data-login-error></p>
+        </form>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <address class="footer-address">
+        <strong>Tierärztliche Gemeinschaftspraxis</strong><br>
+        Dr. Herold &amp; Dr. Simon<br>
+        Bürg 27<br>
+        83627 Warngau<br>
+        Tel. 08021 507888
+      </address>
+      <a class="btn" href="impressum.html">Impressum &amp; Datenschutz</a>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/supabase-config.js"></script>
+  <script src="js/videothek-shared.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/videothek-konto.js"></script>
+</body>
+</html>
