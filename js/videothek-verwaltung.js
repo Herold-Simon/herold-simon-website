@@ -125,6 +125,7 @@
     renderVideos();
     renderBundles();
     renderDiscountChecks();
+    renderProductChecks(qs("[data-link-checks]"), []);
     await loadDiscounts();
     await loadLinks();
     await loadAccounts();
@@ -654,20 +655,48 @@
     toast("Gelöscht.", "success");
   }
 
-  function renderDiscountChecks() {
-    var box = qs("[data-discount-checks]");
-    var all = videos.concat(bundles);
+  function renderProductChecks(box, selected) {
+    if (!box) return;
+    var selectedMap = {};
+    (selected || []).forEach(function (id) { selectedMap[id] = true; });
     box.innerHTML = "";
-    all.forEach(function (p) {
+    videos.concat(bundles).forEach(function (p) {
       var label = document.createElement("label");
       label.className = "admin-check-row";
       var input = document.createElement("input");
       input.type = "checkbox";
       input.value = p.id;
+      if (selectedMap[p.id]) input.checked = true;
       label.appendChild(input);
       label.appendChild(document.createTextNode(p.title + (p.kind === "bundle" ? " (Bundle)" : "")));
       box.appendChild(label);
     });
+  }
+
+  function selectedCheckIds(box) {
+    if (!box) return [];
+    return Array.prototype.map.call(box.querySelectorAll("input:checked"), function (i) { return i.value; });
+  }
+
+  function parsePercent(value) {
+    var percent = parseInt(value, 10);
+    if (!isFinite(percent) || percent < 0) return 0;
+    if (percent > 100) return 100;
+    return percent;
+  }
+
+  async function saveLinkProducts(linkId, productIds) {
+    var del = await sb.from("video_tracking_link_products").delete().eq("link_id", linkId);
+    if (del.error) return del.error;
+    if (!productIds || !productIds.length) return null;
+    var ins = await sb.from("video_tracking_link_products").insert(
+      productIds.map(function (pid) { return { link_id: linkId, product_id: pid }; })
+    );
+    return ins.error || null;
+  }
+
+  function renderDiscountChecks() {
+    renderProductChecks(qs("[data-discount-checks]"), []);
   }
 
   qs("[data-suggest-discount]").addEventListener("click", function () {
@@ -753,15 +782,24 @@
       slug = base + "-" + n;
       n += 1;
     }
-    var ins = await sb.from("video_tracking_links").insert({ name: name, slug: slug });
+    var percent = parsePercent(e.target.percent.value);
+    var selected = selectedCheckIds(qs("[data-link-checks]"));
+    var ins = await sb.from("video_tracking_links").insert({ name: name, slug: slug, discount_percent: percent }).select("id").single();
     if (ins.error) { err.textContent = ins.error.message; return; }
+    if (percent > 0) {
+      var relErr = await saveLinkProducts(ins.data.id, selected);
+      if (relErr) { err.textContent = relErr.message; return; }
+    }
     e.target.reset();
+    e.target.percent.value = 0;
+    renderProductChecks(qs("[data-link-checks]"), []);
     await loadLinks();
     toast("Link erstellt.", "success");
   });
 
   async function loadLinks() {
     var links = await sb.from("video_tracking_links").select("*").order("created_at", { ascending: false });
+    var linkProducts = await sb.from("video_tracking_link_products").select("link_id,product_id");
     var visits = await sb.from("video_tracking_visits").select("link_id,visitor_key");
     var purchases = await sb.from("video_purchases").select("tracking_link_id,amount");
     var visitCount = {};
@@ -801,6 +839,12 @@
         '<div class="review-stat"><strong>' + money(totalRevenue) + "</strong><span>Umsatz</span></div>";
     }
 
+    var names = {};
+    videos.concat(bundles).forEach(function (p) { names[p.id] = p.title; });
+    var productsByLink = {};
+    (linkProducts.data || []).forEach(function (row) {
+      (productsByLink[row.link_id] = productsByLink[row.link_id] || []).push(row.product_id);
+    });
     var wrap = qs("[data-link-list]");
     wrap.innerHTML = "";
     (links.data || []).forEach(function (link) {
@@ -809,14 +853,43 @@
       var rate = people ? Math.round((buys / people) * 1000) / 10 : 0;
       var card = document.createElement("article");
       card.className = "admin-card vt-link-card";
+      var scopedIds = productsByLink[link.id] || [];
+      var discountText = "Kein Link-Rabatt";
+      if (link.discount_percent > 0) {
+        discountText = scopedIds.length
+          ? link.discount_percent + " % auf " + scopedIds.map(function (id) { return names[id] || id; }).join(", ")
+          : link.discount_percent + " % auf alle Videos und Bundles";
+      }
       card.innerHTML =
         "<h3></h3>" +
         '<p class="vt-link-url"></p>' +
+        '<p class="vt-link-discount"></p>' +
         '<canvas class="vt-qr" width="180" height="180"></canvas>' +
         '<div class="review-stats vt-link-stats"></div>' +
-        '<div class="admin-actions"></div>';
+        '<form class="admin-form vt-link-discount-form">' +
+          '<label>Rabatt in Prozent<input type="number" name="percent" min="0" max="100"></label>' +
+          '<span class="admin-field-label">Rabatt gilt für</span>' +
+          '<div class="vt-check-list" data-link-edit-checks></div>' +
+          '<div class="admin-actions"><button type="submit" class="btn btn-small">Rabatt speichern</button></div>' +
+        "</form>" +
+        '<div class="admin-actions" data-link-actions></div>';
       card.querySelector("h3").textContent = link.name;
       card.querySelector(".vt-link-url").textContent = trackingUrl(link.slug);
+      card.querySelector(".vt-link-discount").textContent = discountText;
+      var editForm = card.querySelector(".vt-link-discount-form");
+      editForm.percent.value = link.discount_percent || 0;
+      renderProductChecks(editForm.querySelector("[data-link-edit-checks]"), scopedIds);
+      editForm.addEventListener("submit", async function (ev) {
+        ev.preventDefault();
+        var percent = parsePercent(editForm.percent.value);
+        var selected = selectedCheckIds(editForm.querySelector("[data-link-edit-checks]"));
+        var upd = await sb.from("video_tracking_links").update({ discount_percent: percent }).eq("id", link.id);
+        if (upd.error) { toast(upd.error.message, "error"); return; }
+        var relErr = await saveLinkProducts(link.id, percent > 0 ? selected : []);
+        if (relErr) { toast(relErr.message, "error"); return; }
+        await loadLinks();
+        toast("Link-Rabatt gespeichert.", "success");
+      });
       card.querySelector(".vt-link-stats").innerHTML =
         '<div class="review-stat"><strong>' + (visitCount[link.id] || 0) + "</strong><span>Besuche</span></div>" +
         '<div class="review-stat"><strong>' + people + "</strong><span>Personen</span></div>" +
@@ -855,7 +928,7 @@
         await sb.from("video_tracking_links").delete().eq("id", link.id);
         loadLinks();
       });
-      var actions = card.querySelector(".admin-actions");
+      var actions = card.querySelector("[data-link-actions]");
       actions.appendChild(copy);
       actions.appendChild(download);
       actions.appendChild(del);

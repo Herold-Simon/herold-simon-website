@@ -88,7 +88,7 @@
         '<div class="vt-thumb">' +
           '<a class="vt-thumb-link" href="' + href + '">' + thumb + "</a>" +
           '<a class="vt-rent-tag" href="' + href + '">' + window.VT.escapeHtml(label) + "</a>" +
-          '<span class="vt-price-tag">' + window.VT.formatPrice(product.price) + "</span>" +
+          '<span class="vt-price-tag">' + window.VT.priceHtml(product) + "</span>" +
           (owned && !free ? window.VT.ownedBadge() : "") +
           (product.kind === "bundle" ? '<span class="vt-kind-tag">Bundle</span>' : "") +
         "</div>" +
@@ -149,7 +149,8 @@
 
   Promise.all([
     sb.from("video_products").select("id,kind,title,subtitle,author,thumbnail_url,price,sale_mode,rental_hours,published,sort_order").eq("published", true).order("sort_order", { ascending: true }).order("created_at", { ascending: false }),
-    window.VT.loadAccessMap()
+    window.VT.loadAccessMap(),
+    window.VT.loadLinkDiscount()
   ]).then(function (results) {
     var res = results[0];
     access = results[1] || {};

@@ -24,7 +24,8 @@
 
   Promise.all([
     sb.from("video_products").select("id,kind,title,subtitle,author,thumbnail_url,price,sale_mode,rental_hours,published").eq("id", id).maybeSingle(),
-    window.VT.loadAccessMap()
+    window.VT.loadAccessMap(),
+    window.VT.loadLinkDiscount()
   ]).then(async function (results) {
     var product = results[0].data;
     var access = results[1] || {};
@@ -80,7 +81,7 @@
     root.innerHTML =
       '<div class="vt-detail">' +
         '<div class="vt-thumb vt-detail-thumb">' + thumb +
-          '<span class="vt-price-tag">' + window.VT.formatPrice(product.price) + "</span>" +
+          '<span class="vt-price-tag">' + window.VT.priceHtml(product) + "</span>" +
         "</div>" +
         '<div class="vt-detail-body">' +
           (product.kind === "bundle" ? '<span class="vt-kind-inline">Bundle</span>' : "") +
@@ -89,7 +90,7 @@
           (product.subtitle ? '<p class="vt-subtitle">' + window.VT.escapeHtml(product.subtitle) + "</p>" : "") +
           (product.author ? '<p class="vt-author">von ' + window.VT.escapeHtml(product.author) + "</p>" : "") +
           '<p class="vt-access">' + window.VT.accessHint(product, owned ? access[product.id] : null) + "</p>" +
-          '<p class="vt-detail-price">' + window.VT.formatPrice(product.price) + "</p>" +
+          '<p class="vt-detail-price">' + window.VT.priceHtml(product) + "</p>" +
           actions +
         "</div>" +
       "</div>" + bundleHtml;

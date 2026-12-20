@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
   <link rel="icon" href="Bilder/logo%20favicon/logo.ico" type="image/x-icon">
-  <link rel="stylesheet" href="css/style.css?v=20261220aa">
+  <link rel="stylesheet" href="css/style.css?v=20261220ab">
   <script>
     window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
   </script>
@@ -198,7 +198,7 @@
         <div class="admin-block-head">
           <div>
             <h2>Links und QR-Codes</h2>
-            <p class="admin-block-sub">Der Name dient nur der Auswertung. Die URL bleibt davon unabhängig.</p>
+            <p class="admin-block-sub">Der Name dient nur der Auswertung. Optional legen Sie einen Rabatt fest, der automatisch gilt, wenn jemand über den Link oder QR-Code kommt.</p>
           </div>
         </div>
         <div class="admin-card vt-total-stats-card">
@@ -207,9 +207,19 @@
           <div class="review-stats vt-total-stats" data-total-stats></div>
         </div>
         <form class="admin-form admin-card" data-link-form>
-          <label>Name für Link und QR-Code
-            <input type="text" name="name" required placeholder="z. B. Flyer Praxis, Instagram Story">
-          </label>
+          <div class="admin-form-grid">
+            <label>Name für Link und QR-Code
+              <input type="text" name="name" required placeholder="z. B. Flyer Praxis, Instagram Story">
+            </label>
+            <label>Rabatt in Prozent
+              <input type="number" name="percent" min="0" max="100" value="0">
+            </label>
+          </div>
+          <div>
+            <span class="admin-field-label">Rabatt gilt für</span>
+            <p class="admin-block-sub">Keine Auswahl = alle Videos und Bundles. 0 % = kein Rabatt.</p>
+            <div class="vt-check-list" data-link-checks></div>
+          </div>
           <div class="admin-actions">
             <button type="submit" class="btn">Link und QR-Code erstellen</button>
           </div>
@@ -238,6 +248,6 @@
   <script src="js/supabase-config.js"></script>
   <script src="js/admin-guard.js"></script>
   <script src="js/videothek-upload.js"></script>
-  <script src="js/videothek-verwaltung.js?v=20261220ab"></script>
+  <script src="js/videothek-verwaltung.js?v=20261220ac"></script>
 </body>
 </html>

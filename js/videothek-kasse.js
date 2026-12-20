@@ -21,7 +21,11 @@
   }
 
   async function refreshPreview() {
-    var res = await sb.rpc("preview_video_discount", { p_code: currentCode() || null, p_product_id: id });
+    var res = await sb.rpc("preview_video_discount", {
+      p_code: currentCode() || null,
+      p_product_id: id,
+      p_tracking_slug: window.VT.currentRef() || null
+    });
     if (res.error) {
       setMsg(res.error.message);
       return null;
@@ -36,8 +40,17 @@
       if (freeBtn) freeBtn.style.display = "none";
       return preview;
     }
-    setMsg(preview.percent ? preview.percent + " % Rabatt angewendet." : "", true);
-    if (priceEl) priceEl.textContent = window.VT.formatPrice(preview.final_price);
+    if (!preview.percent) setMsg("", true);
+    else if (preview.source === "link") setMsg(preview.percent + " % Rabatt über Ihren Link.", true);
+    else setMsg(preview.percent + " % Rabatt angewendet.", true);
+    if (priceEl) {
+      if (preview.percent) {
+        priceEl.innerHTML = '<span class="vt-price-old">' + window.VT.formatPrice(preview.original_price) + "</span> " +
+          window.VT.formatPrice(preview.final_price);
+      } else {
+        priceEl.textContent = window.VT.formatPrice(preview.final_price);
+      }
+    }
     var free = Number(preview.final_price) <= 0;
     if (paypalWrap) paypalWrap.style.display = free ? "none" : "";
     if (freeBtn) freeBtn.style.display = free ? "" : "none";
@@ -173,7 +186,8 @@
       }
     });
 
-    preview = { valid: true, final_price: product.price, percent: 0 };
+    preview = { valid: true, final_price: product.price, percent: 0, source: "none" };
     loadPayPal();
+    refreshPreview();
   })();
 })();

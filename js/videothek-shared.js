@@ -74,6 +74,48 @@
     try { return localStorage.getItem(REF_KEY) || ""; } catch (e) { return ""; }
   }
 
+  var linkDiscountInfo = { percent: 0, all_products: false, product_ids: [] };
+  var linkDiscountReady = null;
+
+  function loadLinkDiscount() {
+    if (linkDiscountReady) return linkDiscountReady;
+    var slug = currentRef();
+    if (!slug) {
+      linkDiscountReady = Promise.resolve(linkDiscountInfo);
+      return linkDiscountReady;
+    }
+    linkDiscountReady = sb().rpc("video_link_discounts", { p_slug: slug }).then(function (res) {
+      if (res && res.data) linkDiscountInfo = res.data;
+      return linkDiscountInfo;
+    }).catch(function () {
+      return linkDiscountInfo;
+    });
+    return linkDiscountReady;
+  }
+
+  function linkPercent(product) {
+    if (!product || isFreeVideo(product)) return 0;
+    var pct = Number(linkDiscountInfo.percent || 0);
+    if (pct <= 0) return 0;
+    if (linkDiscountInfo.all_products) return pct;
+    var ids = linkDiscountInfo.product_ids || [];
+    return ids.indexOf(product.id) !== -1 ? pct : 0;
+  }
+
+  function discountedPrice(product) {
+    var pct = linkPercent(product);
+    var price = Number(product && product.price || 0);
+    if (!pct) return price;
+    return Math.round(price * (100 - pct)) / 100;
+  }
+
+  function priceHtml(product) {
+    var pct = linkPercent(product);
+    var current = formatPrice(product && product.price);
+    if (!pct) return current;
+    return '<span class="vt-price-old">' + current + "</span> " + formatPrice(discountedPrice(product));
+  }
+
   function captureRef() {
     var params = new URLSearchParams(window.location.search);
     var ref = (params.get("ref") || "").trim().toLowerCase();
@@ -163,6 +205,10 @@
     sb: sb,
     escapeHtml: escapeHtml,
     formatPrice: formatPrice,
+    loadLinkDiscount: loadLinkDiscount,
+    linkPercent: linkPercent,
+    discountedPrice: discountedPrice,
+    priceHtml: priceHtml,
     saleLabel: saleLabel,
     isFreeVideo: isFreeVideo,
     remainingAccessText: remainingAccessText,

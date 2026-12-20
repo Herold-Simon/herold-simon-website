@@ -3091,6 +3091,21 @@ body.page-donate #paypal-button-container > div + div {
   padding: 0.35rem 0.75rem;
   border-radius: 999px;
   box-shadow: var(--shadow);
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.05rem;
+  line-height: 1.15;
+}
+.vt-price-old {
+  text-decoration: line-through;
+  font-weight: 700;
+  font-size: 0.78em;
+  opacity: 0.62;
+}
+.vt-detail-price .vt-price-old {
+  margin-right: 0.4rem;
+  font-size: 0.85em;
 }
 .vt-kind-tag,
 .vt-kind-inline {
@@ -3432,6 +3447,9 @@ body.vt-customer-session .header-inner { position: relative; }
 .vt-total-stats { margin: 0.9rem 0 0; }
 .vt-link-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1rem; }
 .vt-link-url { word-break: break-all; font-size: 0.9rem; }
+.vt-link-discount { margin: 0.35rem 0 0.7rem; font-weight: 700; }
+.vt-link-discount-form { margin-top: 0.8rem; }
+.vt-link-discount-form .admin-field-label { display: block; margin-bottom: 0.25rem; }
 .vt-qr { display: block; margin: 0.8rem 0; background: #fff; }
 .vt-discount-row { align-items: flex-start; }
 .admin-video-preview[hidden],
