@@ -94,7 +94,8 @@ section[id] { scroll-margin-top: var(--header-height); }
   padding: 0.55rem 0;
 }
 
-.site-header .header-inner {
+.site-header .header-inner,
+.site-header .container.header-inner {
   width: 100%;
   max-width: none;
   margin: 0;
@@ -3209,7 +3210,13 @@ body.page-donate #paypal-button-container > div + div {
 .page-player .vt-back:hover { color: #fff; background: rgba(0,0,0,0.75); }
 .page-player .vt-player-wrap { position: relative; }
 body.vt-customer-session .header-contact-mobile { display: none; }
-body.vt-customer-session .header-inner { position: relative; }
+body.vt-customer-session .header-inner,
+body.vt-customer-session .container.header-inner {
+  position: relative;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+}
 .vt-account-icon {
   display: inline-flex;
   align-items: center;
@@ -3249,9 +3256,16 @@ body.vt-customer-session .header-inner { position: relative; }
 }
 .vt-more-panel { display: none; }
 @media (min-width: 861px) {
+  body.vt-customer-session .main-nav {
+    margin-left: auto;
+    justify-content: flex-end;
+    flex-wrap: nowrap;
+  }
   body.vt-customer-session .vt-more-nav {
     display: block;
     position: relative;
+    flex: 0 0 auto;
+    width: auto;
   }
   body.vt-customer-session .vt-more-toggle {
     display: inline-block;
@@ -3450,6 +3464,10 @@ body.vt-customer-session .header-inner { position: relative; }
 .vt-link-discount { margin: 0.35rem 0 0.7rem; font-weight: 700; }
 .vt-link-discount-form { margin-top: 0.8rem; }
 .vt-link-discount-form .admin-field-label { display: block; margin-bottom: 0.25rem; }
+.vt-link-card .vt-link-buttons {
+  margin-top: 0.15rem;
+  gap: 0.7rem;
+}
 .vt-qr { display: block; margin: 0.8rem 0; background: #fff; }
 .vt-discount-row { align-items: flex-start; }
 .admin-video-preview[hidden],

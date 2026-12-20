@@ -870,9 +870,10 @@
           '<label>Rabatt in Prozent<input type="number" name="percent" min="0" max="100"></label>' +
           '<span class="admin-field-label">Rabatt gilt für</span>' +
           '<div class="vt-check-list" data-link-edit-checks></div>' +
-          '<div class="admin-actions"><button type="submit" class="btn btn-small">Rabatt speichern</button></div>' +
-        "</form>" +
-        '<div class="admin-actions" data-link-actions></div>';
+          '<div class="admin-actions vt-link-buttons" data-link-actions>' +
+            '<button type="submit" class="btn btn-small">Rabatt speichern</button>' +
+          "</div>" +
+        "</form>";
       card.querySelector("h3").textContent = link.name;
       card.querySelector(".vt-link-url").textContent = trackingUrl(link.slug);
       card.querySelector(".vt-link-discount").textContent = discountText;
@@ -902,12 +903,14 @@
         toast((err && err.message) || "QR-Code konnte nicht erzeugt werden.", "error");
       });
       var copy = document.createElement("button");
+      copy.type = "button";
       copy.className = "btn btn-small";
       copy.textContent = "Link kopieren";
       copy.addEventListener("click", function () {
         navigator.clipboard.writeText(trackingUrl(link.slug)).then(function () { toast("Link kopiert.", "success"); });
       });
       var download = document.createElement("button");
+      download.type = "button";
       download.className = "btn btn-small btn-outline";
       download.textContent = "QR-Code speichern";
       download.addEventListener("click", function () {
@@ -921,6 +924,7 @@
         });
       });
       var del = document.createElement("button");
+      del.type = "button";
       del.className = "btn btn-small btn-danger";
       del.textContent = "Löschen";
       del.addEventListener("click", async function () {
