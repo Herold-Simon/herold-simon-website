@@ -127,7 +127,7 @@
         return;
       }
       if (await isAdminSession()) {
-        slot.innerHTML = '<a href="videothek-verwaltung.html">Videothek verwalten</a>';
+        slot.innerHTML = "";
         return;
       }
       slot.innerHTML = '<a href="videothek-meine.html">Meine Videos</a> <a href="#" data-videothek-logout>Abmelden</a>';

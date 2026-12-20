@@ -83,9 +83,10 @@ document.addEventListener("DOMContentLoaded", function () {
     loadGallery(randomGallery, fullGallery);
   }
 
-  /* ---------- "Kurse"-Button in der Kopfzeile ein-/ausblenden ---------- */
+  /* ---------- Kopfzeilen-Buttons ein-/ausblenden ---------- */
   if (window.SB) {
     applyCoursesNavSetting();
+    applyVideothekNavSetting();
     captureVideothekRef();
   }
 });
@@ -116,6 +117,20 @@ function applyCoursesNavSetting() {
       if (res && res.data && res.data.value === false) {
         document.querySelectorAll('.main-nav a[href="kurse.html"]').forEach(function (link) {
           link.style.display = "none";
+        });
+      }
+    });
+}
+
+function applyVideothekNavSetting() {
+  var sb = window.SB.get();
+  sb.from("site_settings").select("value").eq("key", "show_videothek_nav").maybeSingle()
+    .then(function (res) {
+      if (res && res.data && res.data.value === false) {
+        document.querySelectorAll('.main-nav a[href="videothek.html"]').forEach(function (link) {
+          if ((link.textContent || "").trim() === "Videothek") {
+            link.style.display = "none";
+          }
         });
       }
     });

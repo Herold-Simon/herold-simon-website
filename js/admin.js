@@ -718,6 +718,22 @@
     });
   }
 
+  var videothekNavToggle = qs("[data-show-videothek-nav]");
+  if (videothekNavToggle) {
+    videothekNavToggle.addEventListener("change", async function () {
+      var up = await sb.from("site_settings").upsert(
+        { key: "show_videothek_nav", value: videothekNavToggle.checked, updated_at: new Date().toISOString() },
+        { onConflict: "key" }
+      );
+      if (up.error) {
+        toast("Fehler: " + up.error.message, "error");
+        videothekNavToggle.checked = !videothekNavToggle.checked;
+        return;
+      }
+      toast(videothekNavToggle.checked ? "Videothek wird in der Kopfzeile angezeigt." : "Videothek ist in der Kopfzeile ausgeblendet.", "success");
+    });
+  }
+
   function updateVideoFields() {
     if (!courseSettingsForm) return;
     var type = courseSettingsForm.video_type.value;
@@ -776,13 +792,14 @@
 
   async function loadCourseSettings() {
     if (!courseSettingsForm) return;
-    var res = await sb.from("site_settings").select("key,value").in("key", ["courses_video", "courses_promo_text", "show_courses_nav", "site_quiz_enabled"]);
+    var res = await sb.from("site_settings").select("key,value").in("key", ["courses_video", "courses_promo_text", "show_courses_nav", "site_quiz_enabled", "show_videothek_nav"]);
     var map = {};
     (res.data || []).forEach(function (r) { map[r.key] = r.value; });
 
     // Standard: Button anzeigen, außer es ist ausdrücklich auf false gesetzt
     courseSettingsForm.show_courses_nav.checked = map.show_courses_nav !== false;
     if (siteQuizToggle) siteQuizToggle.checked = map.site_quiz_enabled === true;
+    if (videothekNavToggle) videothekNavToggle.checked = map.show_videothek_nav !== false;
 
     var video = map.courses_video || {};
     courseSettingsForm.video_type.value = video.type === "file" ? "file" : "embed";
