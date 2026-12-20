@@ -92,9 +92,13 @@
             <label class="admin-dropzone admin-dropzone-sm">
               <input type="file" name="video_file" accept="video/mp4,video/webm,video/quicktime">
               <span class="admin-dropzone-text">Video auswählen</span>
-              <span class="admin-dropzone-hint">MP4, WebM oder MOV, max. 500 MB</span>
+              <span class="admin-dropzone-hint">MP4, WebM oder MOV. Dateien über 1080p oder sehr große Videos werden automatisch auf 1080p komprimiert.</span>
             </label>
             <p class="admin-block-sub" data-video-current></p>
+            <div class="vt-upload-status" data-video-upload-status hidden>
+              <p data-video-upload-label>Upload läuft …</p>
+              <div class="vt-progress" aria-hidden="true"><span data-video-upload-bar></span></div>
+            </div>
           </div>
           <div class="admin-actions">
             <button type="submit" class="btn">Speichern</button>
@@ -204,8 +208,10 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js"></script>
+  <script src="js/vendor/ffmpeg/ffmpeg.js"></script>
   <script src="js/supabase-config.js"></script>
   <script src="js/admin-guard.js"></script>
+  <script src="js/videothek-upload.js"></script>
   <script src="js/videothek-verwaltung.js"></script>
 </body>
 </html>

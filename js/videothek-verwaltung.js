@@ -42,7 +42,18 @@
     return publicBase() + "videothek.html?ref=" + encodeURIComponent(slug);
   }
 
-  async function uploadFile(bucket, file) {
+  function setUploadStatus(visible, label, ratio) {
+    var box = qs("[data-video-upload-status]");
+    var text = qs("[data-video-upload-label]");
+    var bar = qs("[data-video-upload-bar]");
+    if (!box) return;
+    box.hidden = !visible;
+    if (text && label) text.textContent = label;
+    if (bar) bar.style.width = Math.round(Math.max(0, Math.min(1, ratio || 0)) * 100) + "%";
+  }
+
+  async function uploadFile(bucket, file, onProgress) {
+    if (window.VTUpload) return window.VTUpload.uploadWithProgress(bucket, file, onProgress);
     var ext = (file.name.split(".").pop() || "bin").toLowerCase();
     var name = Date.now() + "_" + Math.random().toString(36).slice(2) + "." + ext;
     var up = await sb.storage.from(bucket).upload(name, file, { cacheControl: "3600", upsert: false });
@@ -170,6 +181,8 @@
     if (v && v.thumbnail_url) { preview.src = window.SB.imgUrl(v.thumbnail_url); preview.style.display = ""; }
     else { preview.style.display = "none"; }
     qs("[data-video-current]").textContent = v && assets[v.id] ? "Aktuelles Video ist hochgeladen." : "";
+    qs("[data-video-error]").textContent = "";
+    setUploadStatus(false, "", 0);
     toggleRental(form, "[data-rental-hours-field]");
     form.style.display = "";
     form.scrollIntoView({ behavior: "smooth" });
@@ -224,9 +237,23 @@
     err.textContent = "";
     var btn = form.querySelector('button[type="submit"]');
     btn.disabled = true;
+    btn.textContent = "Wird gespeichert …";
+    setUploadStatus(false, "", 0);
     try {
+      var videoFile = form.video_file.files[0] || null;
+      if (!videoFile && !editingVideo) throw new Error("Bitte eine Video-Datei hochladen.");
+      var preparedVideo = null;
+      if (videoFile) {
+        setUploadStatus(true, "Video wird vorbereitet …", 0.02);
+        preparedVideo = await window.VTUpload.prepareVideo(videoFile, function (label, ratio) {
+          setUploadStatus(true, label, ratio);
+        });
+      }
       var thumb = editingVideo ? editingVideo.thumbnail_url : "";
-      if (form.thumbnail_file.files[0]) thumb = await uploadFile("videothek-thumbs", form.thumbnail_file.files[0]);
+      if (form.thumbnail_file.files[0]) {
+        setUploadStatus(true, "Thumbnail wird hochgeladen …", 0.82);
+        thumb = await uploadFile("videothek-thumbs", form.thumbnail_file.files[0]);
+      }
       if (!thumb) throw new Error("Bitte ein Thumbnail auswählen.");
       var row = {
         kind: "video",
@@ -249,20 +276,26 @@
         if (ins.error) throw ins.error;
         productId = ins.data.id;
       }
-      if (form.video_file.files[0]) {
-        var path = await uploadFile("videothek-videos", form.video_file.files[0]);
+      if (preparedVideo) {
+        setUploadStatus(true, "Video wird hochgeladen …", 0.86);
+        var path = await uploadFile("videothek-videos", preparedVideo, function (ratio) {
+          setUploadStatus(true, "Video wird hochgeladen … " + Math.round(ratio * 100) + " %", 0.86 + ratio * 0.14);
+        });
         var asset = await sb.from("video_assets").upsert({ product_id: productId, storage_path: path });
-        if (asset.error) throw asset.error;
-      } else if (!editingVideo) {
-        throw new Error("Bitte eine Video-Datei hochladen.");
+        if (asset.error) throw new Error("Das Video wurde hochgeladen, konnte aber nicht gespeichert werden: " + asset.error.message);
       }
+      setUploadStatus(true, "Upload abgeschlossen.", 1);
       form.style.display = "none";
       await loadAll();
       toast("Video gespeichert.", "success");
     } catch (ex) {
-      err.textContent = ex.message || String(ex);
+      var message = (ex && ex.message) ? ex.message : String(ex);
+      err.textContent = "Fehler beim Hochladen: " + message;
+      setUploadStatus(true, "Upload fehlgeschlagen.", 0);
+      toast("Video-Upload fehlgeschlagen.", "error");
     } finally {
       btn.disabled = false;
+      btn.textContent = "Speichern";
     }
   });
 

@@ -3055,6 +3055,15 @@ body.page-donate #paypal-button-container > div + div {
 .vt-account-nav { display: inline-flex; gap: 0.4rem; align-items: center; }
 .vt-account-nav a { font-size: 0.92rem; }
 .vt-auth-wrap { max-width: 520px; }
+.vt-auth-wrap .course-field input {
+  border: 1.5px solid #7f8b9c;
+  background: #f4f6f9;
+}
+.vt-auth-wrap .course-field input:focus {
+  border-color: var(--blue-dark);
+  background: var(--white);
+  box-shadow: 0 0 0 3px rgba(108, 129, 156, 0.28);
+}
 .vt-auth-tabs { display: flex; gap: 0.5rem; margin: 1.2rem 0; }
 .vt-auth-tab {
   border: 2px solid var(--blue);
@@ -3117,6 +3126,21 @@ body.page-donate #paypal-button-container > div + div {
 .vt-link-url { word-break: break-all; font-size: 0.9rem; }
 .vt-qr { display: block; margin: 0.8rem 0; background: #fff; }
 .vt-discount-row { align-items: flex-start; }
+.vt-upload-status { margin-top: 0.8rem; }
+.vt-upload-status p { margin: 0 0 0.4rem; font-weight: 700; }
+.vt-progress {
+  height: 12px;
+  background: #e4e8ee;
+  border-radius: 999px;
+  overflow: hidden;
+}
+.vt-progress span {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: var(--blue);
+  transition: width 0.15s ease;
+}
 @media (max-width: 760px) {
   .vt-detail { grid-template-columns: 1fr; }
 }
