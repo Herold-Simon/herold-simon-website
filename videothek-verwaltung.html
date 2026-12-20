@@ -52,7 +52,7 @@
         <div class="admin-block-head">
           <div>
             <h2>Videos</h2>
-            <p class="admin-block-sub">Einzelne Videos zum Mieten oder dauerhaften Verkauf.</p>
+            <p class="admin-block-sub">Einzelne Videos zum Mieten oder dauerhaften Verkauf. Die Reihenfolge auf der Videothek-Seite können Sie per Drag-and-Drop ändern.</p>
           </div>
           <button class="btn" type="button" data-new-video>+ Video hinzufügen</button>
         </div>
@@ -167,19 +167,27 @@
         <div class="admin-block-head">
           <div>
             <h2>Rabattcodes</h2>
-            <p class="admin-block-sub">Wählen Sie Videos oder Bundles aus und erzeugen Sie einen Code mit Prozent-Rabatt. Bei 100 % entfällt die Zahlung.</p>
+            <p class="admin-block-sub">Legen Sie den Code selbst fest oder lassen Sie einen vorschlagen. Wählen Sie Videos oder Bundles aus und den Prozent-Rabatt. Bei 100 % entfällt die Zahlung.</p>
           </div>
         </div>
         <form class="admin-form admin-card" data-discount-form>
-          <label>Rabatt in Prozent
-            <input type="number" name="percent" min="1" max="100" value="10" required>
-          </label>
+          <div class="admin-form-grid">
+            <label>Rabattcode
+              <input type="text" name="code" required maxlength="32" autocomplete="off" spellcheck="false" placeholder="z. B. SOMMER26">
+            </label>
+            <label>Rabatt in Prozent
+              <input type="number" name="percent" min="1" max="100" value="10" required>
+            </label>
+          </div>
+          <div class="admin-actions" style="margin-top:0;">
+            <button type="button" class="btn btn-outline btn-small" data-suggest-discount>Zufallscode vorschlagen</button>
+          </div>
           <div>
             <span class="admin-field-label">Gültig für</span>
             <div class="vt-check-list" data-discount-checks></div>
           </div>
           <div class="admin-actions">
-            <button type="submit" class="btn">Rabattcode generieren</button>
+            <button type="submit" class="btn">Rabattcode speichern</button>
           </div>
           <p class="admin-error" data-discount-error></p>
         </form>
@@ -230,6 +238,6 @@
   <script src="js/supabase-config.js"></script>
   <script src="js/admin-guard.js"></script>
   <script src="js/videothek-upload.js"></script>
-  <script src="js/videothek-verwaltung.js?v=20261220s"></script>
+  <script src="js/videothek-verwaltung.js?v=20261220y"></script>
 </body>
 </html>

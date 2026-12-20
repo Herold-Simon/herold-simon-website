@@ -76,24 +76,27 @@
     var thumb = product.thumbnail_url
       ? '<img src="' + window.SB.imgUrl(product.thumbnail_url) + '" alt="">'
       : '<div class="vt-thumb-empty">Kein Vorschaubild</div>';
-    var label = owned ? "Ansehen" : window.VT.saleLabel(product);
-    var href = owned && product.kind === "video"
+    var free = window.VT.isFreeVideo(product);
+    var canWatch = owned || free;
+    var label = canWatch ? "Ansehen" : window.VT.saleLabel(product);
+    var href = canWatch && product.kind === "video"
       ? "videothek-ansehen.html?id=" + encodeURIComponent(product.id)
       : "videothek-produkt.html?id=" + encodeURIComponent(product.id);
+    var bodyHref = free && product.kind === "video" ? href : "videothek-produkt.html?id=" + encodeURIComponent(product.id);
     return (
       '<article class="vt-card">' +
         '<div class="vt-thumb">' +
           '<a class="vt-thumb-link" href="' + href + '">' + thumb + "</a>" +
           '<a class="vt-rent-tag" href="' + href + '">' + window.VT.escapeHtml(label) + "</a>" +
           '<span class="vt-price-tag">' + window.VT.formatPrice(product.price) + "</span>" +
-          (owned ? window.VT.ownedBadge() : "") +
+          (owned && !free ? window.VT.ownedBadge() : "") +
           (product.kind === "bundle" ? '<span class="vt-kind-tag">Bundle</span>' : "") +
         "</div>" +
-        '<a class="vt-card-body" href="videothek-produkt.html?id=' + encodeURIComponent(product.id) + '">' +
+        '<a class="vt-card-body" href="' + bodyHref + '">' +
           "<h2>" + window.VT.escapeHtml(product.title) + "</h2>" +
           (product.subtitle ? '<p class="vt-subtitle">' + window.VT.escapeHtml(product.subtitle) + "</p>" : "") +
           (product.author ? '<p class="vt-author">' + window.VT.escapeHtml(product.author) + "</p>" : "") +
-          '<p class="vt-access">' + window.VT.accessHint(product) + "</p>" +
+          '<p class="vt-access">' + window.VT.accessHint(product, owned ? access[product.id] : null) + "</p>" +
         "</a>" +
       "</article>"
     );

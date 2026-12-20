@@ -10,6 +10,7 @@
   var bundleItems = {};
   var editingVideo = null;
   var editingBundle = null;
+  var dragVideoRow = null;
 
   var toastEl = document.querySelector("[data-toast]");
   var toastTimer = null;
@@ -34,6 +35,9 @@
     var out = "";
     for (var i = 0; i < 8; i++) out += chars.charAt(Math.floor(Math.random() * chars.length));
     return out;
+  }
+  function normalizeDiscountCode(s) {
+    return String(s || "").trim().toUpperCase().replace(/\s+/g, "").replace(/[^A-Z0-9-]/g, "");
   }
   function publicBase() {
     return window.location.origin + window.location.pathname.replace(/videothek-verwaltung\.html$/, "");
@@ -183,6 +187,54 @@
     });
   }
 
+  function getDragAfterElement(container, y) {
+    var els = Array.prototype.slice.call(
+      container.querySelectorAll(".admin-list-row:not(.dragging)")
+    );
+    var closest = { offset: -Infinity, element: null };
+    els.forEach(function (child) {
+      var box = child.getBoundingClientRect();
+      var offset = y - box.top - box.height / 2;
+      if (offset < 0 && offset > closest.offset) {
+        closest = { offset: offset, element: child };
+      }
+    });
+    return closest.element;
+  }
+
+  function nextSortOrder() {
+    var maxOrder = 0;
+    videos.concat(bundles).forEach(function (p) {
+      if ((p.sort_order || 0) > maxOrder) maxOrder = p.sort_order || 0;
+    });
+    return maxOrder + 1;
+  }
+
+  async function persistVideoOrder() {
+    var list = qs("[data-video-list]");
+    if (!list) return;
+    var rows = Array.prototype.slice.call(list.querySelectorAll(".admin-list-row"));
+    var updates = [];
+    var ordered = [];
+    rows.forEach(function (row, idx) {
+      var id = row.getAttribute("data-id");
+      var video = videos.find(function (v) { return v.id === id; });
+      var newOrder = idx + 1;
+      if (!video) return;
+      ordered.push(video);
+      if (video.sort_order !== newOrder) {
+        video.sort_order = newOrder;
+        updates.push(sb.from("video_products").update({ sort_order: newOrder }).eq("id", id));
+      }
+    });
+    if (ordered.length === videos.length) videos = ordered;
+    if (!updates.length) return;
+    var results = await Promise.all(updates);
+    var failed = results.find(function (r) { return r.error; });
+    if (failed) toast("Reihenfolge konnte nicht gespeichert werden.", "error");
+    else toast("Reihenfolge gespeichert.", "success");
+  }
+
   function renderVideos() {
     var list = qs("[data-video-list]");
     if (!videos.length) { list.innerHTML = "<p class=\"admin-block-sub\">Noch keine Videos angelegt.</p>"; return; }
@@ -190,9 +242,27 @@
     videos.forEach(function (v) {
       var row = document.createElement("div");
       row.className = "admin-list-row";
-      row.innerHTML = "<span class=\"admin-list-name\"></span><span class=\"admin-list-order\"></span>";
-      row.querySelector(".admin-list-name").textContent = v.title + (v.published ? "" : " (verborgen)");
-      row.querySelector(".admin-list-order").textContent = money(v.price) + " · " + (v.sale_mode === "buy" ? "Kauf" : v.rental_hours + " Std.");
+      row.setAttribute("data-id", v.id);
+      row.draggable = true;
+
+      var handle = document.createElement("span");
+      handle.className = "drag-handle";
+      handle.title = "Zum Sortieren ziehen";
+      handle.setAttribute("role", "button");
+      handle.setAttribute("aria-label", "Zum Sortieren ziehen");
+      handle.textContent = "⠿";
+      row.appendChild(handle);
+
+      var name = document.createElement("span");
+      name.className = "admin-list-name";
+      name.textContent = v.title + (v.published ? "" : " (verborgen)");
+      row.appendChild(name);
+
+      var meta = document.createElement("span");
+      meta.className = "admin-list-order";
+      meta.textContent = money(v.price) + " · " + (v.sale_mode === "buy" ? "Kauf" : v.rental_hours + " Std.");
+      row.appendChild(meta);
+
       var edit = document.createElement("button");
       edit.className = "btn btn-small";
       edit.textContent = "Bearbeiten";
@@ -203,6 +273,20 @@
       del.addEventListener("click", function () { deleteProduct(v); });
       row.appendChild(edit);
       row.appendChild(del);
+
+      row.addEventListener("dragstart", function (e) {
+        dragVideoRow = row;
+        if (e.dataTransfer) {
+          e.dataTransfer.effectAllowed = "move";
+          e.dataTransfer.setData("text/plain", v.id);
+        }
+        setTimeout(function () { row.classList.add("dragging"); }, 0);
+      });
+      row.addEventListener("dragend", function () {
+        row.classList.remove("dragging");
+        dragVideoRow = null;
+        persistVideoOrder();
+      });
       list.appendChild(row);
     });
   }
@@ -348,6 +432,13 @@
 
   qs("[data-new-video]").addEventListener("click", function () { startVideo(null); });
   qs("[data-cancel-video]").addEventListener("click", function () { qs("[data-video-form]").style.display = "none"; });
+  qs("[data-video-list]").addEventListener("dragover", function (e) {
+    e.preventDefault();
+    if (!dragVideoRow) return;
+    var after = getDragAfterElement(this, e.clientY);
+    if (after == null) this.appendChild(dragVideoRow);
+    else this.insertBefore(dragVideoRow, after);
+  });
   qs("[data-new-bundle]").addEventListener("click", function () { startBundle(null); });
   qs("[data-cancel-bundle]").addEventListener("click", function () { qs("[data-bundle-form]").style.display = "none"; });
   qs("[data-video-form]").sale_mode.addEventListener("change", function () { toggleRental(qs("[data-video-form]"), "[data-rental-hours-field]"); });
@@ -411,6 +502,7 @@
         var up = await sb.from("video_products").update(row).eq("id", editingVideo.id);
         if (up.error) throw up.error;
       } else {
+        row.sort_order = nextSortOrder();
         var ins = await sb.from("video_products").insert(row).select("id").single();
         if (ins.error) throw ins.error;
         productId = ins.data.id;
@@ -566,6 +658,9 @@
     });
   }
 
+  qs("[data-suggest-discount]").addEventListener("click", function () {
+    qs("[data-discount-form]").code.value = randomCode();
+  });
   qs("[data-discount-form]").addEventListener("submit", async function (e) {
     e.preventDefault();
     var err = qs("[data-discount-error]");
@@ -573,9 +668,20 @@
     var percent = parseInt(e.target.percent.value, 10);
     var selected = Array.prototype.map.call(document.querySelectorAll("[data-discount-checks] input:checked"), function (i) { return i.value; });
     if (!selected.length) { err.textContent = "Bitte mindestens ein Video oder Bundle auswählen."; return; }
-    var code = randomCode();
+    var code = normalizeDiscountCode(e.target.code.value);
+    if (code.length < 3) {
+      err.textContent = "Bitte einen Rabattcode mit mindestens 3 Zeichen eingeben.";
+      return;
+    }
+    e.target.code.value = code;
     var ins = await sb.from("video_discount_codes").insert({ code: code, percent: percent, active: true }).select("id").single();
-    if (ins.error) { err.textContent = ins.error.message; return; }
+    if (ins.error) {
+      var msg = String(ins.error.message || "");
+      err.textContent = /duplicate|unique|already/i.test(msg)
+        ? "Dieser Rabattcode existiert bereits."
+        : msg;
+      return;
+    }
     var links = selected.map(function (pid) { return { code_id: ins.data.id, product_id: pid }; });
     var rel = await sb.from("video_discount_code_products").insert(links);
     if (rel.error) { err.textContent = rel.error.message; return; }

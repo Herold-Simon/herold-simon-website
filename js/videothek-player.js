@@ -30,13 +30,18 @@
     }
   }
 
-  window.VT.requireCustomer("videothek-ansehen.html?id=" + encodeURIComponent(id || "")).then(async function (session) {
-    if (!session) return;
+  (async function () {
     if (!id) { root.innerHTML = "<p>Kein Video ausgewählt.</p>"; return; }
 
+    var session = await window.VT.getSession();
     var info = await sb.rpc("video_playback_info", { p_product_id: id });
     if (info.error) {
-      root.innerHTML = "<p>" + window.VT.escapeHtml(info.error.message) + '</p><p><a class="btn" href="videothek.html">Zur Videothek</a></p>';
+      var msg = String((info.error && info.error.message) || "");
+      if (!session && msg.toLowerCase().indexOf("anmelden") !== -1) {
+        window.VT.requireCustomer("videothek-ansehen.html?id=" + encodeURIComponent(id));
+        return;
+      }
+      root.innerHTML = "<p>" + window.VT.escapeHtml(msg || "Kein Zugriff auf dieses Video.") + '</p><p><a class="btn" href="videothek.html">Zur Videothek</a></p>';
       return;
     }
 
@@ -46,9 +51,9 @@
       return;
     }
 
-    var expiry = info.data.expires_at
-      ? "Zugang bis " + new Date(info.data.expires_at).toLocaleString("de-DE")
-      : "Dauerhafter Zugang";
+    var free = !!info.data.free;
+    var expiry = free ? "Kostenlos" : window.VT.remainingAccessText(info.data.expires_at);
+    var backHref = free ? "videothek.html" : "videothek-meine.html";
     var year = new Date().getFullYear();
 
     root.innerHTML =
@@ -60,7 +65,7 @@
           '<p class="vt-access">' + expiry + "</p>" +
         "</div>" +
         '<p class="vt-copyright">© ' + year + " Dr. Isabell Herold</p>" +
-        '<a class="vt-back" href="videothek-meine.html">← Zurück</a>' +
+        '<a class="vt-back" href="' + backHref + '">← Zurück</a>' +
       "</div>";
 
     var video = root.querySelector("[data-player]");
@@ -83,5 +88,5 @@
     });
     video.src = signed.data.signedUrl;
     protect(video);
-  });
+  })();
 })();

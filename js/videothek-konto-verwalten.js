@@ -26,6 +26,10 @@
         var current = passwordForm.current.value;
         var password = passwordForm.password.value;
         var password2 = passwordForm.password2.value;
+        if (!password) {
+          passwordErr.textContent = "Bitte ein neues Passwort eingeben.";
+          return;
+        }
         if (password.length < 8) {
           passwordErr.textContent = "Das neue Passwort muss mindestens 8 Zeichen haben.";
           return;

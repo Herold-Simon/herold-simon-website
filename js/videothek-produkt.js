@@ -32,6 +32,10 @@
       root.innerHTML = "<p>Dieses Angebot ist nicht verfügbar.</p>";
       return;
     }
+    if (window.VT.isFreeVideo(product)) {
+      window.location.replace("videothek-ansehen.html?id=" + encodeURIComponent(id));
+      return;
+    }
 
     var bundleVideos = [];
     if (product.kind === "bundle") {
@@ -84,7 +88,7 @@
           (owned ? window.VT.ownedBadge(true) : "") +
           (product.subtitle ? '<p class="vt-subtitle">' + window.VT.escapeHtml(product.subtitle) + "</p>" : "") +
           (product.author ? '<p class="vt-author">von ' + window.VT.escapeHtml(product.author) + "</p>" : "") +
-          '<p class="vt-access">' + window.VT.accessHint(product) + "</p>" +
+          '<p class="vt-access">' + window.VT.accessHint(product, owned ? access[product.id] : null) + "</p>" +
           '<p class="vt-detail-price">' + window.VT.formatPrice(product.price) + "</p>" +
           actions +
         "</div>" +

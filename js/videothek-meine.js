@@ -51,9 +51,7 @@
     root.innerHTML = rows.map(function (row) {
       var p = byId[row.product_id];
       if (!p) return "";
-      var expiry = row.expires_at
-        ? "Zugang bis " + new Date(row.expires_at).toLocaleString("de-DE")
-        : "Dauerhafter Zugang";
+      var expiry = window.VT.accessHint(p, row);
       return cardHtml(p, expiry);
     }).join("");
   });

@@ -118,8 +118,7 @@
     document.head.appendChild(s);
   }
 
-  window.VT.requireCustomer("videothek-kasse.html?id=" + encodeURIComponent(id || "")).then(async function (session) {
-    if (!session) return;
+  (async function () {
     if (!id) { root.innerHTML = "<p>Kein Angebot ausgewählt.</p>"; return; }
 
     var prodRes = await sb.from("video_products").select("*").eq("id", id).maybeSingle();
@@ -128,6 +127,12 @@
       root.innerHTML = "<p>Dieses Angebot ist nicht verfügbar.</p>";
       return;
     }
+    if (window.VT.isFreeVideo(product)) {
+      window.location.replace("videothek-ansehen.html?id=" + encodeURIComponent(id));
+      return;
+    }
+    var session = await window.VT.requireCustomer("videothek-kasse.html?id=" + encodeURIComponent(id));
+    if (!session) return;
     var access = await window.VT.loadAccessMap();
     if (access[product.id]) {
       window.location.href = product.kind === "video"
@@ -170,5 +175,5 @@
 
     preview = { valid: true, final_price: product.price, percent: 0 };
     loadPayPal();
-  });
+  })();
 })();

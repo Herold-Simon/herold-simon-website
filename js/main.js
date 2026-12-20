@@ -103,10 +103,15 @@ function applyCustomerAccountNav() {
   var sb = window.SB.get();
   var nav = document.querySelector(".main-nav");
   if (!nav) return;
+  if (!document.querySelector(".admin-header")) document.body.classList.add("vt-guest");
   sb.auth.getSession().then(function (res) {
     var session = res && res.data ? res.data.session : null;
-    if (!session) return null;
     if (document.querySelector(".admin-header")) return;
+    if (!session) {
+      applyGuestAccountIcon();
+      return null;
+    }
+    document.body.classList.remove("vt-guest");
     document.body.classList.add("vt-customer-session");
     nav.innerHTML =
       '<a href="videothek.html">Videothek</a>' +
@@ -137,6 +142,27 @@ function applyCustomerAccountNav() {
     }
     applyCoursesNavSetting();
   });
+}
+
+function applyGuestAccountIcon() {
+  var header = document.querySelector(".header-inner");
+  if (!header || document.querySelector(".admin-header")) return;
+  document.body.classList.add("vt-guest");
+  document.querySelectorAll("[data-videothek-account]").forEach(function (slot) {
+    slot.innerHTML = "";
+  });
+  if (document.querySelector(".vt-account-icon")) return;
+  var link = document.createElement("a");
+  link.className = "vt-account-icon";
+  link.href = "videothek-konto.html";
+  link.setAttribute("aria-label", "Anmelden");
+  link.title = "Anmelden";
+  link.innerHTML =
+    '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">' +
+      '<circle cx="12" cy="8" r="3.2"></circle>' +
+      '<path d="M5.2 19.2c.7-3.3 3.4-5.2 6.8-5.2s6.1 1.9 6.8 5.2"></path>' +
+    "</svg>";
+  header.appendChild(link);
 }
 
 function captureVideothekRef() {

@@ -24,12 +24,35 @@
     return product.sale_mode === "buy" ? "Kaufen" : "Mieten";
   }
 
+  function isFreeVideo(product) {
+    return !!product && product.kind === "video" && Number(product.price) <= 0;
+  }
+
   function ownedBadge(inline) {
     return '<span class="' + (inline ? "vt-owned-inline" : "vt-owned-tag") + '"><span aria-hidden="true">✓</span> Im Besitz</span>';
   }
 
-  function accessHint(product) {
+  function remainingAccessText(expiresAt) {
+    if (!expiresAt) return "Dauerhafter Zugang";
+    var end = new Date(expiresAt).getTime();
+    if (!isFinite(end)) return "Dauerhafter Zugang";
+    var ms = end - Date.now();
+    if (ms <= 0) return "Zugang abgelaufen";
+    var minutes = Math.max(1, Math.round(ms / 60000));
+    if (minutes < 60) {
+      return minutes === 1 ? "Noch 1 Minute Zugang" : "Noch " + minutes + " Minuten Zugang";
+    }
+    var hours = Math.max(1, Math.round(ms / 3600000));
+    return hours === 1 ? "Noch 1 Stunde Zugang" : "Noch " + hours + " Stunden Zugang";
+  }
+
+  function accessHint(product, purchase) {
+    if (purchase) {
+      if (purchase.sale_mode === "buy" || !purchase.expires_at) return "Dauerhafter Zugang";
+      return remainingAccessText(purchase.expires_at);
+    }
     if (!product) return "";
+    if (isFreeVideo(product)) return "Kostenlos";
     if (product.sale_mode === "buy") return "Dauerhafter Zugang";
     var hours = product.rental_hours || 72;
     return hours + " Stunden Zugang";
@@ -123,10 +146,6 @@
     var slot = document.querySelector("[data-videothek-account]");
     if (!slot || !window.SB) return;
     getSession().then(async function (session) {
-      if (!session) {
-        slot.innerHTML = '<a href="videothek-konto.html">Anmelden</a>';
-        return;
-      }
       slot.innerHTML = "";
     });
   }
@@ -145,6 +164,8 @@
     escapeHtml: escapeHtml,
     formatPrice: formatPrice,
     saleLabel: saleLabel,
+    isFreeVideo: isFreeVideo,
+    remainingAccessText: remainingAccessText,
     accessHint: accessHint,
     ownedBadge: ownedBadge,
     currentRef: currentRef,
