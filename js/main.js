@@ -140,9 +140,12 @@ function applyCustomerAccountNav() {
 }
 
 function captureVideothekRef() {
+  if (window.VT) return;
   var params = new URLSearchParams(window.location.search);
   var ref = (params.get("ref") || "").trim().toLowerCase();
   if (!ref || !window.SB) return;
+  if (window.__vtVisitTracked) return;
+  window.__vtVisitTracked = true;
   try { localStorage.setItem("videothek_ref", ref); } catch (e) { /* ignorieren */ }
   var visitor = "";
   try {

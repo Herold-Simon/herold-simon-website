@@ -38,6 +38,32 @@
   function publicBase() {
     return window.location.origin + window.location.pathname.replace(/videothek-verwaltung\.html$/, "");
   }
+  function renderQr(canvas, text) {
+    return new Promise(function (resolve, reject) {
+      if (!window.QRCode || typeof QRCode.toCanvas !== "function") {
+        reject(new Error("QR-Bibliothek nicht geladen."));
+        return;
+      }
+      QRCode.toCanvas(canvas, text, {
+        width: canvas.width || 180,
+        margin: 1,
+        color: { dark: "#000000", light: "#ffffff" }
+      }, function (err) {
+        if (err) reject(err);
+        else resolve();
+      });
+    });
+  }
+  function qrPngDataUrl(canvas) {
+    var out = document.createElement("canvas");
+    out.width = canvas.width;
+    out.height = canvas.height;
+    var ctx = out.getContext("2d");
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, out.width, out.height);
+    ctx.drawImage(canvas, 0, 0);
+    return out.toDataURL("image/png");
+  }
   function trackingUrl(slug) {
     return publicBase() + "videothek.html?ref=" + encodeURIComponent(slug);
   }
@@ -629,11 +655,33 @@
     });
     var buyCount = {};
     var revenue = {};
+    var totalBuys = 0;
+    var trackedBuys = 0;
+    var totalRevenue = 0;
     (purchases.data || []).forEach(function (p) {
+      totalBuys += 1;
+      totalRevenue += Number(p.amount || 0);
       if (!p.tracking_link_id) return;
+      trackedBuys += 1;
       buyCount[p.tracking_link_id] = (buyCount[p.tracking_link_id] || 0) + 1;
       revenue[p.tracking_link_id] = (revenue[p.tracking_link_id] || 0) + Number(p.amount || 0);
     });
+    var totalPeopleMap = {};
+    (visits.data || []).forEach(function (v) {
+      totalPeopleMap[v.visitor_key] = true;
+    });
+    var totalVisits = (visits.data || []).length;
+    var totalPeople = Object.keys(totalPeopleMap).length;
+    var totalRate = totalPeople ? Math.round((trackedBuys / totalPeople) * 1000) / 10 : 0;
+    var totalStats = qs("[data-total-stats]");
+    if (totalStats) {
+      totalStats.innerHTML =
+        '<div class="review-stat"><strong>' + totalVisits + "</strong><span>Besuche</span></div>" +
+        '<div class="review-stat"><strong>' + totalPeople + "</strong><span>Personen</span></div>" +
+        '<div class="review-stat"><strong>' + totalBuys + "</strong><span>Käufe</span></div>" +
+        '<div class="review-stat"><strong>' + totalRate.toLocaleString("de-DE") + " %</strong><span>Conversion-Rate</span></div>" +
+        '<div class="review-stat"><strong>' + money(totalRevenue) + "</strong><span>Umsatz</span></div>";
+    }
 
     var wrap = qs("[data-link-list]");
     wrap.innerHTML = "";
@@ -658,7 +706,10 @@
         '<div class="review-stat"><strong>' + rate.toLocaleString("de-DE") + " %</strong><span>Kauf-Conversion-Rate</span></div>" +
         '<div class="review-stat"><strong>' + money(revenue[link.id] || 0) + "</strong><span>Umsatz</span></div>";
       var canvas = card.querySelector("canvas");
-      if (window.QRCode) QRCode.toCanvas(canvas, trackingUrl(link.slug), { width: 180, margin: 1 });
+      var qrReady = renderQr(canvas, trackingUrl(link.slug));
+      qrReady.catch(function (err) {
+        toast((err && err.message) || "QR-Code konnte nicht erzeugt werden.", "error");
+      });
       var copy = document.createElement("button");
       copy.className = "btn btn-small";
       copy.textContent = "Link kopieren";
@@ -669,10 +720,14 @@
       download.className = "btn btn-small btn-outline";
       download.textContent = "QR-Code speichern";
       download.addEventListener("click", function () {
-        var a = document.createElement("a");
-        a.href = canvas.toDataURL("image/png");
-        a.download = "qr-" + link.slug + ".png";
-        a.click();
+        qrReady.then(function () {
+          var a = document.createElement("a");
+          a.href = qrPngDataUrl(canvas);
+          a.download = "qr-" + link.slug + ".png";
+          a.click();
+        }).catch(function (err) {
+          toast((err && err.message) || "QR-Code konnte nicht gespeichert werden.", "error");
+        });
       });
       var del = document.createElement("button");
       del.className = "btn btn-small btn-danger";

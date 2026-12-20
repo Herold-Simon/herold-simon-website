@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
   <link rel="icon" href="Bilder/logo%20favicon/logo.ico" type="image/x-icon">
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/style.css?v=20261220s">
   <script>
     window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
   </script>
@@ -193,6 +193,11 @@
             <p class="admin-block-sub">Der Name dient nur der Auswertung. Die URL bleibt davon unabhängig.</p>
           </div>
         </div>
+        <div class="admin-card vt-total-stats-card">
+          <h3>Gesamtstatistik</h3>
+          <p class="admin-block-sub">Summe über alle Tracking-Links und alle Videothek-Käufe.</p>
+          <div class="review-stats vt-total-stats" data-total-stats></div>
+        </div>
         <form class="admin-form admin-card" data-link-form>
           <label>Name für Link und QR-Code
             <input type="text" name="name" required placeholder="z. B. Flyer Praxis, Instagram Story">
@@ -220,11 +225,11 @@
   <div class="admin-toast" data-toast></div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js"></script>
+  <script src="js/vendor/qrcode/qrcode.min.js"></script>
   <script src="js/vendor/ffmpeg/ffmpeg.js"></script>
   <script src="js/supabase-config.js"></script>
   <script src="js/admin-guard.js"></script>
   <script src="js/videothek-upload.js"></script>
-  <script src="js/videothek-verwaltung.js"></script>
+  <script src="js/videothek-verwaltung.js?v=20261220s"></script>
 </body>
 </html>

@@ -56,7 +56,8 @@
     var ref = (params.get("ref") || "").trim().toLowerCase();
     if (!ref) return currentRef();
     try { localStorage.setItem(REF_KEY, ref); } catch (e) { /* ignorieren */ }
-    if (window.SB) {
+    if (window.SB && !window.__vtVisitTracked) {
+      window.__vtVisitTracked = true;
       sb().rpc("track_video_visit", { p_slug: ref, p_visitor_key: visitorKey() }).then(function () {});
     }
     return ref;
