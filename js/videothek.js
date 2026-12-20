@@ -76,7 +76,7 @@
     var thumb = product.thumbnail_url
       ? '<img src="' + window.SB.imgUrl(product.thumbnail_url) + '" alt="">'
       : '<div class="vt-thumb-empty">Kein Vorschaubild</div>';
-    var free = window.VT.isFreeVideo(product);
+    var free = window.VT.canWatchFree(product);
     var canWatch = owned || free;
     var label = canWatch ? "Ansehen" : window.VT.saleLabel(product);
     var href = canWatch && product.kind === "video"

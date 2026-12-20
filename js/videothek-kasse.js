@@ -140,7 +140,8 @@
       root.innerHTML = "<p>Dieses Angebot ist nicht verfügbar.</p>";
       return;
     }
-    if (window.VT.isFreeVideo(product)) {
+    await window.VT.loadLinkDiscount();
+    if (window.VT.canWatchFree(product)) {
       window.location.replace("videothek-ansehen.html?id=" + encodeURIComponent(id));
       return;
     }
@@ -180,7 +181,17 @@
           setMsg("Für dieses Angebot ist eine Zahlung nötig.");
           return;
         }
-        await finishPurchase(null);
+        try {
+          await finishPurchase(null);
+        } catch (purchaseErr) {
+          if (window.VT.canWatchFree(product) || (preview && Number(preview.final_price) <= 0 && preview.source === "link")) {
+            window.location.href = product.kind === "video"
+              ? "videothek-ansehen.html?id=" + encodeURIComponent(id)
+              : "videothek.html";
+            return;
+          }
+          throw purchaseErr;
+        }
       } catch (ex) {
         setMsg(ex.message || "Freischaltung fehlgeschlagen.");
       }

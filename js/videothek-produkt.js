@@ -33,7 +33,7 @@
       root.innerHTML = "<p>Dieses Angebot ist nicht verfügbar.</p>";
       return;
     }
-    if (window.VT.isFreeVideo(product)) {
+    if (window.VT.canWatchFree(product)) {
       window.location.replace("videothek-ansehen.html?id=" + encodeURIComponent(id));
       return;
     }

@@ -34,7 +34,11 @@
     if (!id) { root.innerHTML = "<p>Kein Video ausgewählt.</p>"; return; }
 
     var session = await window.VT.getSession();
-    var info = await sb.rpc("video_playback_info", { p_product_id: id });
+    await window.VT.loadLinkDiscount();
+    var info = await sb.rpc("video_playback_info", {
+      p_product_id: id,
+      p_tracking_slug: window.VT.currentRef() || null
+    });
     if (info.error) {
       var msg = String((info.error && info.error.message) || "");
       if (!session && msg.toLowerCase().indexOf("anmelden") !== -1) {

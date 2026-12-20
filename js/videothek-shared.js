@@ -28,6 +28,12 @@
     return !!product && product.kind === "video" && Number(product.price) <= 0;
   }
 
+  function canWatchFree(product) {
+    if (!product || product.kind !== "video") return false;
+    if (isFreeVideo(product)) return true;
+    return linkPercent(product) >= 100;
+  }
+
   function ownedBadge(inline) {
     return '<span class="' + (inline ? "vt-owned-inline" : "vt-owned-tag") + '"><span aria-hidden="true">✓</span> Im Besitz</span>';
   }
@@ -52,7 +58,7 @@
       return remainingAccessText(purchase.expires_at);
     }
     if (!product) return "";
-    if (isFreeVideo(product)) return "Kostenlos";
+    if (canWatchFree(product)) return "Kostenlos";
     if (product.sale_mode === "buy") return "Dauerhafter Zugang";
     var hours = product.rental_hours || 72;
     return hours + " Stunden Zugang";
@@ -211,6 +217,7 @@
     priceHtml: priceHtml,
     saleLabel: saleLabel,
     isFreeVideo: isFreeVideo,
+    canWatchFree: canWatchFree,
     remainingAccessText: remainingAccessText,
     accessHint: accessHint,
     ownedBadge: ownedBadge,
