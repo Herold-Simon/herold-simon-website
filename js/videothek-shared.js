@@ -24,6 +24,10 @@
     return product.sale_mode === "buy" ? "Kaufen" : "Mieten";
   }
 
+  function ownedBadge(inline) {
+    return '<span class="' + (inline ? "vt-owned-inline" : "vt-owned-tag") + '"><span aria-hidden="true">✓</span> Im Besitz</span>';
+  }
+
   function accessHint(product) {
     if (!product) return "";
     if (product.sale_mode === "buy") return "Dauerhafter Zugang";
@@ -122,10 +126,6 @@
         slot.innerHTML = '<a href="videothek-konto.html">Anmelden</a>';
         return;
       }
-      if (await isAdminSession()) {
-        slot.innerHTML = '<a href="videothek-meine.html">Meine Videos</a>';
-        return;
-      }
       slot.innerHTML = "";
     });
   }
@@ -145,6 +145,7 @@
     formatPrice: formatPrice,
     saleLabel: saleLabel,
     accessHint: accessHint,
+    ownedBadge: ownedBadge,
     currentRef: currentRef,
     captureRef: captureRef,
     rememberNext: rememberNext,

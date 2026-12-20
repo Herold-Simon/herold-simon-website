@@ -3098,6 +3098,36 @@ body.page-donate #paypal-button-container > div + div {
   background: #fff7f7;
 }
 .vt-account-danger p { margin: 0.4rem 0 0.9rem; }
+.vt-account-danger .admin-check-row { margin-bottom: 1.15rem; }
+.vt-owned-tag {
+  position: absolute;
+  right: 0.7rem;
+  bottom: 0.7rem;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+  background: #2f9e62;
+  color: var(--white);
+  font-weight: 800;
+  font-size: 0.82rem;
+  padding: 0.28rem 0.7rem;
+  border-radius: 999px;
+  box-shadow: var(--shadow);
+}
+.vt-owned-tag span { font-size: 0.95rem; line-height: 1; }
+.vt-owned-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+  margin: 0.35rem 0 0.2rem;
+  background: #2f9e62;
+  color: var(--white);
+  font-weight: 800;
+  font-size: 0.88rem;
+  padding: 0.28rem 0.75rem;
+  border-radius: 999px;
+}
 .vt-account-email { font-weight: 800; margin: 0.3rem 0 1rem; }
 .vt-admin-account { align-items: flex-start; }
 .vt-admin-account-videos { margin: 0.35rem 0 0; color: var(--grey); font-weight: 700; font-size: 0.9rem; }

@@ -16,6 +16,7 @@
         '<div class="vt-thumb">' +
           '<a class="vt-thumb-link" href="' + href + '">' + thumb + "</a>" +
           '<a class="vt-rent-tag" href="' + href + '">Ansehen</a>' +
+          window.VT.ownedBadge() +
           (product.kind === "bundle" ? '<span class="vt-kind-tag">Bundle</span>' : "") +
         "</div>" +
         '<a class="vt-card-body" href="' + href + '">' +

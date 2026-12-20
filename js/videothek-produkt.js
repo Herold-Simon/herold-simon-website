@@ -81,6 +81,7 @@
         '<div class="vt-detail-body">' +
           (product.kind === "bundle" ? '<span class="vt-kind-inline">Bundle</span>' : "") +
           "<h1>" + window.VT.escapeHtml(product.title) + "</h1>" +
+          (owned ? window.VT.ownedBadge(true) : "") +
           (product.subtitle ? '<p class="vt-subtitle">' + window.VT.escapeHtml(product.subtitle) + "</p>" : "") +
           (product.author ? '<p class="vt-author">von ' + window.VT.escapeHtml(product.author) + "</p>" : "") +
           '<p class="vt-access">' + window.VT.accessHint(product) + "</p>" +

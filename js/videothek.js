@@ -86,6 +86,7 @@
           '<a class="vt-thumb-link" href="' + href + '">' + thumb + "</a>" +
           '<a class="vt-rent-tag" href="' + href + '">' + window.VT.escapeHtml(label) + "</a>" +
           '<span class="vt-price-tag">' + window.VT.formatPrice(product.price) + "</span>" +
+          (owned ? window.VT.ownedBadge() : "") +
           (product.kind === "bundle" ? '<span class="vt-kind-tag">Bundle</span>' : "") +
         "</div>" +
         '<a class="vt-card-body" href="videothek-produkt.html?id=' + encodeURIComponent(product.id) + '">' +

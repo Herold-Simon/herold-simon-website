@@ -99,12 +99,17 @@ function applyCustomerAccountNav() {
     var session = res && res.data ? res.data.session : null;
     if (!session) return null;
     return sb.rpc("is_admin").then(function (admin) {
-      if (admin && admin.data) return;
+      var isAdmin = !!(admin && admin.data);
+      var page = (location.pathname.split("/").pop() || "").toLowerCase();
+      var onVideothek = page.indexOf("videothek") === 0 && page !== "videothek-verwaltung.html";
+      if (document.querySelector(".admin-header")) return;
+      if (isAdmin && !onVideothek) return;
       document.body.classList.add("vt-customer-session");
       nav.innerHTML =
+        '<a href="index.html">Startseite</a>' +
         '<a href="videothek.html">Videothek</a>' +
         '<a href="videothek-meine.html">Meine Videos</a>' +
-        '<a href="videothek-konto-verwalten.html">Konto verwalten</a>' +
+        '<a href="videothek-konto-verwalten.html">Mein Konto</a>' +
         '<a href="#" data-videothek-logout>Abmelden</a>';
       var logout = nav.querySelector("[data-videothek-logout]");
       if (logout) {
@@ -154,6 +159,8 @@ function applyVideothekNavSetting() {
   sb.from("site_settings").select("value").eq("key", "show_videothek_nav").maybeSingle()
     .then(function (res) {
       if (res && res.data && res.data.value === false) {
+        if (document.body.classList.contains("vt-customer-session")) return;
+        if (document.querySelector(".main-nav [data-videothek-logout]")) return;
         document.querySelectorAll('.main-nav a[href="videothek.html"]').forEach(function (link) {
           if ((link.textContent || "").trim() === "Videothek") {
             link.style.display = "none";
