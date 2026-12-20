@@ -94,6 +94,13 @@ section[id] { scroll-margin-top: var(--header-height); }
   padding: 0.55rem 0;
 }
 
+.site-header .header-inner {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0.55rem 1.5rem;
+}
+
 .logo-link { display: flex; align-items: center; gap: 0.7rem; text-decoration: none; }
 
 .logo-link img { height: 58px; width: auto; }
@@ -110,7 +117,14 @@ section[id] { scroll-margin-top: var(--header-height); }
   border-radius: 999px;
 }
 
-.main-nav { display: flex; align-items: center; gap: 0.4rem; flex-wrap: wrap; }
+.main-nav {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+  margin-left: auto;
+}
 
 .main-nav a {
   text-decoration: none;
@@ -907,84 +921,62 @@ body.page-donate #paypal-button-container > div + div {
     max-width: calc((100% - 1.6rem) / 2);
   }
 
-  .nav-toggle { display: block; }
+  .nav-toggle {
+    display: block;
+    order: 4;
+    margin-left: auto;
+  }
 
-  .header-contact-mobile { display: inline-flex; align-items: center; margin-left: auto; }
-
-  .site-header:not(.admin-header) .nav-toggle {
-    position: fixed;
-    left: 1rem;
-    bottom: 1rem;
-    z-index: 10003;
-    display: flex;
-    flex-direction: column;
+  .header-contact-mobile {
+    display: inline-flex;
     align-items: center;
-    justify-content: center;
-    width: 3.1rem;
-    height: 3.1rem;
-    padding: 0;
-    border-radius: 999px;
-    background: var(--blue);
-    box-shadow: var(--shadow);
+    margin-left: auto;
+    order: 2;
   }
-  .site-header:not(.admin-header) .nav-toggle span {
-    width: 1.2rem;
-    margin: 3px 0;
-    background: var(--white);
-  }
-  body.vt-guest .site-header:not(.admin-header) .nav-toggle {
-    bottom: calc(1rem + 3.1rem + 0.55rem);
-  }
+  .header-contact-mobile ~ .nav-toggle { margin-left: 0.2rem; }
 
+  .site-header .header-inner { padding: 0.45rem 1rem; }
+  .site-header .logo-link { order: 1; }
   .vt-account-icon {
-    position: fixed;
-    left: 1rem;
-    bottom: 1rem;
-    z-index: 10003;
-    width: 3.1rem;
-    height: 3.1rem;
-    margin: 0;
-    background: var(--blue);
-    color: var(--white);
-    box-shadow: var(--shadow);
+    order: 3;
+    position: static;
+    width: 2.5rem;
+    height: 2.5rem;
+    margin-left: auto;
+    box-shadow: none;
   }
-  .vt-account-icon svg { width: 1.55rem; height: 1.55rem; }
-
-  body:has(.site-header:not(.admin-header)) { padding-bottom: 5.4rem; }
-  body.vt-guest:has(.site-header:not(.admin-header)) { padding-bottom: 9rem; }
+  body.vt-guest .nav-toggle { margin-left: 0.2rem; }
+  .header-contact-mobile ~ .vt-account-icon { margin-left: 0.2rem; }
 
   .site-header { position: fixed; }
 
   .main-nav {
     display: none;
-    position: fixed;
-    top: auto;
-    left: 0.75rem;
-    right: 0.75rem;
-    bottom: calc(1rem + 3.1rem + 0.7rem);
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    bottom: auto;
+    margin-left: 0;
     background: var(--white);
     flex-direction: column;
     flex-wrap: nowrap;
     align-items: stretch;
+    justify-content: flex-start;
     padding: 0.8rem 1.2rem 1.2rem;
     box-shadow: var(--shadow);
-    border-radius: var(--radius);
+    border-radius: 0 0 var(--radius) var(--radius);
     gap: 0.2rem;
     z-index: 10002;
-  }
-  body.vt-guest .main-nav {
-    bottom: calc(1rem + 3.1rem + 0.55rem + 3.1rem + 0.7rem);
+    order: 5;
   }
 
   .main-nav.open {
     display: flex;
     flex-direction: column;
     flex-wrap: nowrap;
-    max-height: calc(100vh - var(--header-height) - 6.2rem);
+    max-height: calc(100vh - var(--header-height));
     overflow-y: auto;
-  }
-  body.vt-guest .main-nav.open {
-    max-height: calc(100vh - var(--header-height) - 9.8rem);
   }
 
   .main-nav a { padding: 0.8rem 1rem; border-radius: 10px; text-align: center; }
@@ -1032,9 +1024,9 @@ body.page-donate #paypal-button-container > div + div {
 
   .nav-dropdown-menu a:hover { background: var(--blue); color: var(--white); }
 
-  .nav-toggle.open span:nth-child(1) { transform: translateY(9px) rotate(45deg); }
+  .nav-toggle.open span:nth-child(1) { transform: translateY(8px) rotate(45deg); }
   .nav-toggle.open span:nth-child(2) { opacity: 0; }
-  .nav-toggle.open span:nth-child(3) { transform: translateY(-9px) rotate(-45deg); }
+  .nav-toggle.open span:nth-child(3) { transform: translateY(-8px) rotate(-45deg); }
 
   .contact-block { grid-template-columns: 1fr; }
 
