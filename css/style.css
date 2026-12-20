@@ -3240,6 +3240,7 @@ body.vt-customer-session .container.header-inner {
   stroke-linejoin: round;
 }
 .vt-account-icon:hover { background: var(--blue); color: var(--white); }
+body.vt-videothek-hidden .vt-account-icon { display: none; }
 .vt-account-nav:empty { display: none; }
 .vt-more-nav { display: none; }
 .vt-more-toggle {

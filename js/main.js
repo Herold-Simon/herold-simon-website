@@ -108,11 +108,11 @@ function applyCustomerAccountNav() {
     var session = res && res.data ? res.data.session : null;
     if (document.querySelector(".admin-header")) return;
     if (!session) {
-      applyGuestAccountIcon();
       return null;
     }
     document.body.classList.remove("vt-guest");
     document.body.classList.add("vt-customer-session");
+    document.querySelectorAll(".vt-account-icon").forEach(function (icon) { icon.remove(); });
     nav.innerHTML =
       '<a href="videothek.html">Videothek</a>' +
       '<a href="videothek-meine.html">Meine Videos</a>' +
@@ -203,15 +203,27 @@ function applyVideothekNavSetting() {
   var sb = window.SB.get();
   sb.from("site_settings").select("value").eq("key", "show_videothek_nav").maybeSingle()
     .then(function (res) {
-      if (res && res.data && res.data.value === false) {
-        if (document.body.classList.contains("vt-customer-session")) return;
-        if (document.querySelector(".main-nav [data-videothek-logout]")) return;
+      var show = !(res && res.data && res.data.value === false);
+      document.body.classList.toggle("vt-videothek-hidden", !show);
+      var loggedIn = document.body.classList.contains("vt-customer-session")
+        || !!document.querySelector(".main-nav [data-videothek-logout]");
+      if (!loggedIn) {
         document.querySelectorAll('.main-nav a[href="videothek.html"]').forEach(function (link) {
           if ((link.textContent || "").trim() === "Videothek") {
-            link.style.display = "none";
+            link.style.display = show ? "" : "none";
           }
         });
       }
+      var icon = document.querySelector(".vt-account-icon");
+      if (loggedIn || document.querySelector(".admin-header")) {
+        if (icon) icon.remove();
+        return;
+      }
+      if (!show) {
+        if (icon) icon.remove();
+        return;
+      }
+      if (!icon) applyGuestAccountIcon();
     });
 }
 
